@@ -75,22 +75,23 @@ function questionKey(x){
   .normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim();
 }
 function questionPatternKey(x){
- return questionKey(x)
-  .replace(/“[^”]*”|‘[^’]*’|"[^"]*"|'[^']*'/g,' <variable> ')
-  .replace(/[0-9٠-٩۰-۹]+(?:[,.٫][0-9٠-٩۰-۹]+)*/g,' <number> ')
-  .replace(/\s+/g,' ').trim();
+ // Count distinct question content faithfully. Do not replace numbers or quoted words:
+ // 6×6 and 8×9, or different vocabulary targets, are separate practice questions.
+ // Normalize option order so the same question with shuffled choices is still one item.
+ const opts=[x.option_a,x.option_b,x.option_c,x.option_d].map(v=>String(v??'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim()).sort();
+ return questionKey(x)+'|'+opts.join('|');
 }
 function schoolQuestionId(x){return questionPatternKey(x);}
 function choose(pool,n,key,random=true){
  const old=new Set(attemptHistory[key]||[]),groups=new Map();
  for(const x of pool){const k=questionPatternKey(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
  let candidates=Array.from(groups.values()).map(group=>{
-  const fresh=group.filter(x=>!old.has(questionKey(x))),available=fresh.length?fresh:group;
+  const fresh=group.filter(x=>!old.has(schoolQuestionId(x))),available=fresh.length?fresh:group;
   return random?shuffle(available)[0]:available[0];
  });
  if(random)candidates=shuffle(candidates);
  const chosen=candidates.slice(0,n);
- attemptHistory[key]=Array.from(new Set([...old,...chosen.map(questionKey)]));
+ attemptHistory[key]=Array.from(new Set([...old,...chosen.map(schoolQuestionId)]));
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(attemptHistory));}catch(e){}
  return random?shuffle(chosen):chosen;
 }
