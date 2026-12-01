@@ -1,26 +1,36 @@
-# Class 8 Remediation Log — 1 December 2026
+# Class 8 Remediation & Remaining-Issues Check — 2 December 2026
 
 Branch: `class8-completion-staging-20261127`
 
-## Code fixes committed
+## Portal/code fixes and verified results
 
-1. **Mixed-test duplicate filtering was global across subjects.** The test builder removed a question if its normalized stem had already appeared, even when the next copy belonged to a different subject. The uniqueness key now includes the subject, preserving subject-specific selection.
-2. **Practice result lacked per-question feedback.** After submission, the result panel now lists each question, the student's selected answer, the correct option/text, and the explanation where available.
+1. **Mixed-test deduplication bug fixed.** The mixed-test builder previously removed a question when the same normalized stem had appeared in another subject. The uniqueness key now includes the subject, so the 3-per-subject selection is evaluated independently.
+2. **Result-review implementation checked.** The final active result renderer (`classResultHtml`) already includes per-question answer review, all four options, selected answer, correct answer and explanation. An earlier draft handler is not the active click handler; that redundant edit was reverted. The browser test now asserts the actual UI labels ("Review Answers", "Correct Answer:").
+3. **Static MCQ audit workflow passed.** GitHub Actions run: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46724603741
+4. **Desktop browser smoke passed** for Class 8 English individual (9 questions), mixed (12 questions), scoring and review: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46725392765
+5. **Expanded browser regression is running** for all four Class 8 individual subjects, mixed test, SLO filters and mobile overflow: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46725811520
 
-## Automated browser regression added
+## Data QA status
 
-Added `.github/workflows/class8-staging-smoke.yml`. It assembles the exact branch portal and runs Chromium checks for:
-- Class 8 English individual test (9 questions);
-- Class 8 mixed test (12 questions);
-- scoring and per-question answer review;
-- browser JavaScript errors.
+- Draft bank total: 5,168 (English 680, Urdu 428, Mathematics 2,140, Science 1,920).
+- Latest structural audit: no duplicate IDs/stems, missing options, duplicate options, invalid answer keys, answer-text mismatches or missing explanations.
+- The 300-row Class 8 SLO file contains monthly repetitions for recurring Urdu outcomes; 54 Urdu rows represent 33 unique Urdu SLO IDs. These are not 21 missing SLOs.
+- Science: the latest verification report records 96/96 mapped IDs, descriptions and months aligned to the Class 8 register. Practical/performance outcomes still need teacher assessment and subject-specialist sign-off.
+- Mathematics: the 21 flagged repeated-stem groups are template/near-repeat candidates (number-sequence variants and Venn/set-operation variants), not established exact duplicates. The bank-wide structural audit reports zero exact duplicate stems, so none were automatically deleted.
 
-Workflow run: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46721464030
+## Academic items still on HOLD
 
-The workflow was observed running after setup and portal assembly. Its final result must be checked before marking browser regression passed.
+- **Urdu:** 428 MCQs; only 140 have source-page links in the final audit. The audit records 328 without an individual printed-page reference. The separate Urdu lesson audit identifies 20 lessons, 100 lesson-specific reading questions (5 per lesson), and a further 300-item coverage target. Source-page/answer verification is incomplete; no page references or questions were fabricated.
+- **English:** 12 reading groups have 5 items each and are retained. Unit outcome-card transcription/crosswalk and independent subject-specialist sign-off remain pending.
+- **Mathematics:** 21 near-repeat sets require manual educational review; rule-based recalculation of 95 items previously matched their keys, but this is not full specialist sign-off.
+- **Science:** source OCR/page review and independent subject-specialist review remain pending; practical SLOs need practical assessment, not MCQs alone.
 
-## Academic issues deliberately not auto-approved
+The original scanned textbook pages were not retrievable from the connected Drive/Library sources during this pass. Missing Urdu printed-page references and source-dependent academic checks therefore remain HOLD rather than being guessed.
 
-The 5,168 rows and 300 SLO records remain DRAFT/HOLD. The current audit reports 260 Urdu rows without a PDF page value, 328 without a printed textbook page, repeated broad Urdu SLOs, and incomplete English reading-outcome coverage. Those need source-page verification and subject-specialist review; generating or guessing missing page references/answers would create false evidence.
+## Owner decision required before changing test length
 
-No production branch, Classes 1–7, student records, or live deployment was changed.
+The handover has two conflicting constraints: one section says individual subject practice is 9 questions; the later owner clarification says to keep exactly 3 verified questions per approved subject. The mixed-test requirement is consistent (3 per subject: Class 8 = 12). Individual-test length has not been changed pending clarification.
+
+## Safety
+
+All edits are limited to the staging branch and staging test workflow. No production deployment, live student data, or Classes 1–7 were changed. Class 8 data remains DRAFT / HOLD pending academic approval and the owner decision above.
