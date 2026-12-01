@@ -45,6 +45,8 @@ jobs:
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+            await page.locator('#homeTest').click();
+            await page.locator('#homeClass').click();
             await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'), null, { timeout: 30000 });
             await page.locator('#cls').selectOption('Class 8');
 
