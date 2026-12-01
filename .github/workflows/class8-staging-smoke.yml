@@ -56,16 +56,18 @@ jobs:
             await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
             await page.locator('#testPanel input[name="answer"]').first().check();
             await page.locator('#submitTest').click();
-            await page.waitForFunction(() => !document.querySelector('#result')?.classList.contains('hide'), null, { timeout: 5000 }).catch(() => {}); if (!document.querySelector('#result')?.innerText.includes('Review Answers')) throw new Error('Individual review missing. result=' + document.querySelector('#result')?.innerText + '; resultClass=' + document.querySelector('#result')?.className + '; submitDisabled=' + document.querySelector('#submitTest')?.disabled + '; errors=' + errors.join(' | '));
-            if (!document.querySelector('#result').innerText.includes('Correct Answer:')) throw new Error('Individual test answer review is missing.');
+            await page.waitForFunction(() => !document.querySelector('#result')?.classList.contains('hide'), null, { timeout: 5000 });
+            const individualResult = await page.locator('#result').innerText();
+            if (!individualResult.includes('Review Answers') || !individualResult.includes('Correct Answer:')) throw new Error('Individual answer review missing: ' + individualResult);
 
             await page.locator('#sub').selectOption('__MIX__');
             await page.locator('#month').selectOption({ index: 1 });
-            await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 }).catch(() => { throw new Error('Mixed test did not start. sub=' + document.querySelector('#sub')?.value + ', month=' + document.querySelector('#month')?.value + ', meta=' + document.querySelector('#meta')?.innerText + ', alerts=' + errors.join(' | ')); });
+            await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 }).catch(async () => { const state = await page.evaluate(() => ({ sub: document.querySelector('#sub')?.value, month: document.querySelector('#month')?.value, meta: document.querySelector('#meta')?.innerText, counter: document.querySelector('#counter')?.innerText })); throw new Error('Mixed test did not start. ' + JSON.stringify(state) + ', alerts=' + errors.join(' | ')); });
             await page.locator('#testPanel input[name="answer"]').first().check();
             await page.locator('#submitTest').click();
             await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Review Answers'));
-            if (!document.querySelector('#result').innerText.includes('12')) throw new Error('Class 8 mixed test did not score 12 questions.');
+            const mixedResult = await page.locator('#result').innerText();
+            if (!mixedResult.includes('12') || !mixedResult.includes('Review Answers')) throw new Error('Class 8 mixed result/review missing: ' + mixedResult);
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
             console.log('PASS: Class 8 English individual test (9), mixed test (12), scoring and per-question answer review.');
             await browser.close();
