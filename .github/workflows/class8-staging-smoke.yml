@@ -60,20 +60,53 @@ jobs:
             const individualResult = await page.locator('#result').innerText();
             if (!individualResult.includes('Review Answers') || !individualResult.includes('Correct Answer:')) throw new Error('Individual answer review missing: ' + individualResult);
 
-            await page.locator('#backToHomeNav [data-tab]').click();
-            if (!await page.locator('#homeTestOptions').isVisible()) await page.locator('#homeTest').click();
+            for (const subject of ['Urdu','Mathematics','Science']) {
+              await page.reload({ waitUntil: 'domcontentloaded' });
+              await page.locator('#homeTest').click();
+              await page.locator('#homeClass').click();
+              await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'));
+              await page.locator('#cls').selectOption('Class 8');
+              await page.locator('#sub').selectOption(subject);
+              await page.locator('#month').selectOption('April');
+              await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+              await page.locator('#testPanel input[name="answer"]').first().check();
+              await page.locator('#submitTest').click();
+              await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Review Answers'));
+              const subjectResult = await page.locator('#result').innerText();
+              if (!subjectResult.includes('Correct Answer:')) throw new Error(subject + ' individual answer review missing.');
+            }
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('#homeTest').click();
             await page.locator('#homeClass').click();
+            await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'));
             await page.locator('#cls').selectOption('Class 8');
             await page.locator('#sub').selectOption('__MIX__');
-            await page.locator('#month').selectOption({ index: 1 });
+            await page.locator('#month').selectOption('April');
             await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 }).catch(async () => { const state = await page.evaluate(() => ({ sub: document.querySelector('#sub')?.value, month: document.querySelector('#month')?.value, meta: document.querySelector('#meta')?.innerText, counter: document.querySelector('#counter')?.innerText })); throw new Error('Mixed test did not start. ' + JSON.stringify(state) + ', alerts=' + errors.join(' | ')); });
             await page.locator('#testPanel input[name="answer"]').first().check();
             await page.locator('#submitTest').click();
             await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Review Answers'));
             const mixedResult = await page.locator('#result').innerText();
             if (!mixedResult.includes('12') || !mixedResult.includes('Review Answers')) throw new Error('Class 8 mixed result/review missing: ' + mixedResult);
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('#homeSlo').click();
+            await page.locator('#sloClass').selectOption('Class 8');
+            await page.locator('#sloSubject').selectOption('Science');
+            await page.locator('#sloMonth').selectOption('November');
+            await page.waitForFunction(() => !document.querySelector('#sloTableWrap')?.classList.contains('hide') && document.querySelectorAll('#sloRows tr').length > 0);
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.locator('#backToHomeNav [data-tab]').click();
+            await page.locator('#homeTest').click();
+            await page.locator('#homeClass').click();
+            await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'));
+            await page.locator('#cls').selectOption('Class 8');
+            await page.locator('#sub').selectOption('English');
+            await page.locator('#month').selectOption('April');
+            await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''));
+            const mobile = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth, classPanel: document.querySelector('#classTab').getBoundingClientRect().width }));
+            if (mobile.document > mobile.viewport + 1 || mobile.classPanel > mobile.viewport + 1) throw new Error('Mobile layout overflows: ' + JSON.stringify(mobile));
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
-            console.log('PASS: Class 8 English individual test (9), mixed test (12), scoring and per-question answer review.');
+            console.log('PASS: Class 8 individual tests for all four subjects (9 each), mixed test (12), scoring/review, SLO filters, and mobile layout.');
             await browser.close();
           })().catch(e => { console.error(e); process.exit(1); });
           JS
