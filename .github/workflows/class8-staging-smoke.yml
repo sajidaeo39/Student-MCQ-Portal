@@ -56,7 +56,7 @@ jobs:
             await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
             await page.locator('#testPanel input[name="answer"]').first().check();
             await page.locator('#submitTest').click();
-            await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Answer Review'));
+            await page.waitForFunction(() => !document.querySelector('#result')?.classList.contains('hide'), null, { timeout: 5000 }).catch(() => {}); if (!document.querySelector('#result')?.innerText.includes('Answer Review')) throw new Error('Individual review missing. result=' + document.querySelector('#result')?.innerText + '; resultClass=' + document.querySelector('#result')?.className + '; submitDisabled=' + document.querySelector('#submitTest')?.disabled + '; errors=' + errors.join(' | '));
             if (!document.querySelector('#result').innerText.includes('Correct answer:')) throw new Error('Individual test answer review is missing.');
 
             await page.locator('#sub').selectOption('__MIX__');
