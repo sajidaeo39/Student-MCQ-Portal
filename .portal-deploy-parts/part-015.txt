@@ -7,7 +7,7 @@ const DATA=(()=>{
  const class3Parts=Array.from({length:10},(_,i)=>safeLoad('./data/class3-final-v25-part-'+String(i+1).padStart(2,'0')+'.json')).flat();
  const useNewClass3=class3Parts.length===5600&&class3Parts.every(x=>Number(x.class_num||String(x.class_name||x.class||'').match(/[0-9]+/)?.[0]||0)===3&&['English','Urdu','Mathematics'].includes(x.subject||x.subject_name));
  if(!useNewClass3)console.warn('PECTAA: Class 3 V27 bank incomplete; retaining previous Class 3 questions. Loaded '+class3Parts.length+' records.');
- const class8Parts=Array.from({length:21},(_,i)=>safeLoad('./data/class8-5168-staging-20261201/part-'+String(i+1).padStart(2,'0')+'.json')).flat();
+ const class8Parts=Array.from({length:21},(_,i)=>safeLoad('./data/class8-5168-staging-20261201/part-'+String(i+1).padStart(2,'0')+'.json?v=20261201-class8')).flat();
  const useNewClass8=class8Parts.length===5168&&class8Parts.every(x=>Number(x.class_num||String(x.class_name||x.class||'').match(/[0-9]+/)?.[0]||0)===8);
  if(!useNewClass8)console.warn('PECTAA: Class 8 staging bank incomplete; retaining previous Class 8 questions. Loaded '+class8Parts.length+' records.');
  const olderSources=[
