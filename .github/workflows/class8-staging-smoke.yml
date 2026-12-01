@@ -61,7 +61,7 @@ jobs:
             if (!individualResult.includes('Review Answers') || !individualResult.includes('Correct Answer:')) throw new Error('Individual answer review missing: ' + individualResult);
 
             await page.locator('#backToHomeNav [data-tab]').click();
-            await page.locator('#homeTest').click();
+            if (!await page.locator('#homeTestOptions').isVisible()) await page.locator('#homeTest').click();
             await page.locator('#homeClass').click();
             await page.locator('#cls').selectOption('Class 8');
             await page.locator('#sub').selectOption('__MIX__');
