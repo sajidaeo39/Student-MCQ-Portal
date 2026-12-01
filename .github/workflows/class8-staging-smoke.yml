@@ -60,6 +60,10 @@ jobs:
             const individualResult = await page.locator('#result').innerText();
             if (!individualResult.includes('Review Answers') || !individualResult.includes('Correct Answer:')) throw new Error('Individual answer review missing: ' + individualResult);
 
+            await page.locator('#backToHomeNav [data-tab]').click();
+            await page.locator('#homeTest').click();
+            await page.locator('#homeClass').click();
+            await page.locator('#cls').selectOption('Class 8');
             await page.locator('#sub').selectOption('__MIX__');
             await page.locator('#month').selectOption({ index: 1 });
             await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 }).catch(async () => { const state = await page.evaluate(() => ({ sub: document.querySelector('#sub')?.value, month: document.querySelector('#month')?.value, meta: document.querySelector('#meta')?.innerText, counter: document.querySelector('#counter')?.innerText })); throw new Error('Mixed test did not start. ' + JSON.stringify(state) + ', alerts=' + errors.join(' | ')); });
