@@ -44,6 +44,7 @@ jobs:
             const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
+            page.on('dialog', async d => { errors.push('dialog: ' + d.message()); await d.accept(); });
             await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
             await page.locator('#homeTest').click();
             await page.locator('#homeClass').click();
@@ -60,7 +61,7 @@ jobs:
 
             await page.locator('#sub').selectOption('__MIX__');
             await page.locator('#month').selectOption({ index: 1 });
-            await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+            await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 }).catch(() => { throw new Error('Mixed test did not start. sub=' + document.querySelector('#sub')?.value + ', month=' + document.querySelector('#month')?.value + ', meta=' + document.querySelector('#meta')?.innerText + ', alerts=' + errors.join(' | ')); });
             await page.locator('#testPanel input[name="answer"]').first().check();
             await page.locator('#submitTest').click();
             await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Answer Review'));
