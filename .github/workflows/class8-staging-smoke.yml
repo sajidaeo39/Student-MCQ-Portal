@@ -1,0 +1,73 @@
+name: Class 8 Staging Browser Smoke Test
+
+on:
+  push:
+    branches:
+      - class8-completion-staging-20261127
+    paths:
+      - ".portal-deploy-parts/**"
+      - "data/class8-5168-staging-20261201/**"
+      - "data/class8-slo-300-staging-20261201.json"
+      - ".github/workflows/class8-staging-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  class8-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Assemble the exact staging portal
+        run: |
+          mkdir -p site
+          cat .portal-deploy-parts/part-{001..016}.txt > site/index.html
+          mkdir -p site/data
+          cp -R data/class8-5168-staging-20261201 site/data/
+          cp data/class8-slo-300-staging-20261201.json site/data/
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run Class 8 browser regression
+        run: |
+          cat > class8-smoke.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+            await page.waitForSelector('#cls option[value="Class 8"]', { timeout: 30000 });
+            await page.locator('#cls').selectOption('Class 8');
+
+            await page.locator('#sub').selectOption('English');
+            await page.locator('#month').selectOption({ index: 1 });
+            await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+            await page.locator('#testPanel input[name="answer"]').first().check();
+            await page.locator('#submitTest').click();
+            await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Answer Review'));
+            if (!document.querySelector('#result').innerText.includes('Correct answer:')) throw new Error('Individual test answer review is missing.');
+
+            await page.locator('#sub').selectOption('__MIX__');
+            await page.locator('#month').selectOption({ index: 1 });
+            await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+            await page.locator('#testPanel input[name="answer"]').first().check();
+            await page.locator('#submitTest').click();
+            await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Answer Review'));
+            if (!document.querySelector('#result').innerText.includes('12')) throw new Error('Class 8 mixed test did not score 12 questions.');
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+            console.log('PASS: Class 8 English individual test (9), mixed test (12), scoring and per-question answer review.');
+            await browser.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          python3 -m http.server 4173 --directory site >/tmp/class8-site.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          node class8-smoke.cjs
