@@ -4,11 +4,11 @@ Branch: `class8-completion-staging-20261127`
 
 ## Portal/code fixes and verified results
 
-1. **Mixed-test deduplication bug fixed.** The mixed-test builder previously removed a question when the same normalized stem had appeared in another subject. The uniqueness key now includes the subject, so the 3-per-subject selection is evaluated independently.
-2. **Result-review implementation checked.** The final active result renderer (`classResultHtml`) already includes per-question answer review, all four options, selected answer, correct answer and explanation. An earlier draft handler is not the active click handler; that redundant edit was reverted. The browser test now asserts the actual UI labels ("Review Answers", "Correct Answer:").
-3. **Static MCQ audit workflow passed.** GitHub Actions run: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46724603741
-4. **Desktop browser smoke passed** for Class 8 English individual (9 questions), mixed (12 questions), scoring and review: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46725392765
-5. **Expanded browser regression is running** for all four Class 8 individual subjects, mixed test, SLO filters and mobile overflow: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46725811520
+1. **Mixed-test deduplication bug fixed.** The mixed-test builder previously removed a question when the same normalized stem had appeared in another subject. The uniqueness key now includes the subject, so each subject's three-question selection is evaluated independently. Commit: https://github.com/sajidaeo39/Student-MCQ-Portal/commit/bd4aeb09d3d525609e6e26b238a615ba03e29af2
+2. **Result-review implementation checked.** The active result renderer (`classResultHtml`) already includes per-question answer review, all four options, selected answer, correct answer and explanation. The earlier draft handler is not the active click handler; its redundant edit was reverted. Browser checks now assert the actual UI labels ("Review Answers", "Correct Answer:").
+3. **Static MCQ audit passed:** https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46724603741
+4. **Desktop browser smoke passed:** Class 8 English individual test (9 questions), mixed test (12 questions), scoring and answer review: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46725392765
+5. **Expanded browser regression passed:** individual tests for English, Urdu, Mathematics and Science (9 each); mixed test (12); answer review; Class 8 Science SLO filters; and mobile layout overflow check at 390×844: https://github.com/sajidaeo39/Student-MCQ-Portal/actions/runs/46725811520
 
 ## Data QA status
 
@@ -20,7 +20,7 @@ Branch: `class8-completion-staging-20261127`
 
 ## Academic items still on HOLD
 
-- **Urdu:** 428 MCQs; only 140 have source-page links in the final audit. The audit records 328 without an individual printed-page reference. The separate Urdu lesson audit identifies 20 lessons, 100 lesson-specific reading questions (5 per lesson), and a further 300-item coverage target. Source-page/answer verification is incomplete; no page references or questions were fabricated.
+- **Urdu:** 428 MCQs; the final audit records 140 with source-page links and 328 without an individual printed-page reference. The separate Urdu lesson audit identifies 20 lessons, 100 lesson-specific reading questions (5 per lesson), and a further 300-item coverage target. Source-page and answer verification is incomplete; no page references or questions were fabricated.
 - **English:** 12 reading groups have 5 items each and are retained. Unit outcome-card transcription/crosswalk and independent subject-specialist sign-off remain pending.
 - **Mathematics:** 21 near-repeat sets require manual educational review; rule-based recalculation of 95 items previously matched their keys, but this is not full specialist sign-off.
 - **Science:** source OCR/page review and independent subject-specialist review remain pending; practical SLOs need practical assessment, not MCQs alone.
