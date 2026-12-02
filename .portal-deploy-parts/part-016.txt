@@ -198,7 +198,7 @@ startClassTest=function(){
  originalStartClassTest();
  if(questions&&questions.length){
   const subject=$('sub').value;
-  const seconds=(subject===MIX?30:(subject==='Mathematics'?60:30))*questions.length;
+  const seconds=subject===MIX?300:(subject==='Mathematics'?60:30)*questions.length;
   startPortalTimer('classTimer',seconds,()=>$('submitTest').click());
  }
 };
