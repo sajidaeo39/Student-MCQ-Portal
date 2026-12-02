@@ -53,7 +53,7 @@ jobs:
 
             await page.locator('#sub').selectOption('English');
             await page.locator('#month').selectOption({ index: 1 });
-            await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+            await page.waitForFunction(() => /^1 \/ (?:[1-9]|1\d|20)$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
             await page.locator('#testPanel input[name="answer"]').first().check();
             await page.locator('#submitTest').click();
             await page.waitForFunction(() => !document.querySelector('#result')?.classList.contains('hide'), null, { timeout: 5000 });
@@ -68,7 +68,12 @@ jobs:
               await page.locator('#cls').selectOption('Class 8');
               await page.locator('#sub').selectOption(subject);
               await page.locator('#month').selectOption('April');
-              await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+              await page.waitForFunction(() => /^1 \/ (?:[1-9]|1\d|20)$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+              const totalQuestions = Number((await page.locator('#counter').innerText()).split('/')[1].trim());
+              const expectedSeconds = totalQuestions * (subject === 'Mathematics' ? 60 : 30);
+              const expectedTimer = 'Time Left: ' + String(Math.floor(expectedSeconds/60)).padStart(2,'0') + ':' + String(expectedSeconds%60).padStart(2,'0');
+              const timerText = await page.locator('#classTimer').innerText();
+              if (timerText !== expectedTimer) throw new Error(subject + ' timer mismatch: expected ' + expectedTimer + ', got ' + timerText);
               await page.locator('#testPanel input[name="answer"]').first().check();
               await page.locator('#submitTest').click();
               await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Review Answers'));
@@ -102,7 +107,7 @@ jobs:
             await page.locator('#cls').selectOption('Class 8');
             await page.locator('#sub').selectOption('English');
             await page.locator('#month').selectOption('April');
-            await page.waitForFunction(() => /^1 \/ 9$/.test(document.querySelector('#counter')?.textContent || ''));
+            await page.waitForFunction(() => /^1 \/ (?:[1-9]|1\d|20)$/.test(document.querySelector('#counter')?.textContent || ''));
             const mobile = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth, classPanel: document.querySelector('#classTab').getBoundingClientRect().width }));
             if (mobile.document > mobile.viewport + 1 || mobile.classPanel > mobile.viewport + 1) throw new Error('Mobile layout overflows: ' + JSON.stringify(mobile));
             if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
