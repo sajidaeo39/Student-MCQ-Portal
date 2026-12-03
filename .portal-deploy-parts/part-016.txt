@@ -1378,4 +1378,5 @@ header.site-header h2{font-size:.9rem!important;letter-spacing:.08em!important;m
   body > header.site-header .header-links > a.header-support span{font-size:.72rem!important}
 }
 </style>
+<!-- Class 8 staging browser regression trigger: 2026-12-03 -->
 </body></html>
