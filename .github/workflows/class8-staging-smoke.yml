@@ -1,0 +1,121 @@
+# Staging-only regression; this workflow never deploys to production.
+name: Class 8 Staging Browser Smoke Test
+
+on:
+  push:
+    branches:
+      - class8-completion-staging-20261127
+    paths:
+      - ".portal-deploy-parts/**"
+      - "data/class8-5168-staging-20261201/**"
+      - "data/class8-slo-300-staging-20261201.json"
+      - ".github/workflows/class8-staging-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  class8-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Assemble the exact staging portal
+        run: |
+          mkdir -p site
+          cat .portal-deploy-parts/part-{001..016}.txt > site/index.html
+          mkdir -p site/data
+          cp -R data/class8-5168-staging-20261201 site/data/
+          cp data/class8-slo-300-staging-20261201.json site/data/
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run Class 8 browser regression
+        run: |
+          cat > class8-smoke.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('dialog', async d => { errors.push('dialog: ' + d.message()); await d.accept(); });
+            await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+            await page.locator('#homeTest').click();
+            await page.locator('#homeClass').click();
+            await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'), null, { timeout: 30000 });
+            await page.locator('#cls').selectOption('Class 8');
+
+            await page.locator('#sub').selectOption('English');
+            await page.locator('#month').selectOption({ index: 1 });
+            await page.waitForFunction(() => /^1 \/ [1-9]\d*$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+            await page.locator('#testPanel input[name="answer"]').first().check();
+            await page.locator('#submitTest').click();
+            await page.waitForFunction(() => !document.querySelector('#result')?.classList.contains('hide'), null, { timeout: 5000 });
+            const individualResult = await page.locator('#result').innerText();
+            if (!individualResult.includes('Review Answers') || !individualResult.includes('Correct Answer:')) throw new Error('Individual answer review missing: ' + individualResult);
+
+            for (const subject of ['Urdu','Mathematics','Science']) {
+              await page.reload({ waitUntil: 'domcontentloaded' });
+              await page.locator('#homeTest').click();
+              await page.locator('#homeClass').click();
+              await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'));
+              await page.locator('#cls').selectOption('Class 8');
+              await page.locator('#sub').selectOption(subject);
+              await page.locator('#month').selectOption('April');
+              await page.waitForFunction(() => /^1 \/ [1-9]\d*$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 });
+              const totalQuestions = Number((await page.locator('#counter').innerText()).split('/')[1].trim());
+              const expectedSeconds = totalQuestions * (subject === 'Mathematics' ? 60 : 30);
+              const expectedTimer = 'Time Left: ' + String(Math.floor(expectedSeconds/60)).padStart(2,'0') + ':' + String(expectedSeconds%60).padStart(2,'0');
+              const timerText = await page.locator('#classTimer').innerText();
+              if (timerText !== expectedTimer) throw new Error(subject + ' timer mismatch: expected ' + expectedTimer + ', got ' + timerText);
+              await page.locator('#testPanel input[name="answer"]').first().check();
+              await page.locator('#submitTest').click();
+              await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Review Answers'));
+              const subjectResult = await page.locator('#result').innerText();
+              if (!subjectResult.includes('Correct Answer:')) throw new Error(subject + ' individual answer review missing.');
+            }
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('#homeTest').click();
+            await page.locator('#homeClass').click();
+            await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'));
+            await page.locator('#cls').selectOption('Class 8');
+            await page.locator('#sub').selectOption('__MIX__');
+            await page.locator('#month').selectOption('April');
+            await page.waitForFunction(() => /^1 \/ 12$/.test(document.querySelector('#counter')?.textContent || ''), null, { timeout: 30000 }).catch(async () => { const state = await page.evaluate(() => ({ sub: document.querySelector('#sub')?.value, month: document.querySelector('#month')?.value, meta: document.querySelector('#meta')?.innerText, counter: document.querySelector('#counter')?.innerText })); throw new Error('Mixed test did not start. ' + JSON.stringify(state) + ', alerts=' + errors.join(' | ')); });
+            await page.locator('#testPanel input[name="answer"]').first().check();
+            await page.locator('#submitTest').click();
+            await page.waitForFunction(() => document.querySelector('#result')?.innerText.includes('Review Answers'));
+            const mixedResult = await page.locator('#result').innerText();
+            if (!mixedResult.includes('12') || !mixedResult.includes('Review Answers')) throw new Error('Class 8 mixed result/review missing: ' + mixedResult);
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('#homeSlo').click();
+            await page.locator('#sloClass').selectOption('Class 8');
+            await page.locator('#sloSubject').selectOption('Science');
+            await page.locator('#sloMonth').selectOption('November');
+            await page.waitForFunction(() => !document.querySelector('#sloTableWrap')?.classList.contains('hide') && document.querySelectorAll('#sloRows tr').length > 0);
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.locator('#backToHomeNav [data-tab]').click();
+            await page.locator('#homeTest').click();
+            await page.locator('#homeClass').click();
+            await page.waitForFunction(() => Array.from(document.querySelector('#cls')?.options || []).some(o => o.value === 'Class 8'));
+            await page.locator('#cls').selectOption('Class 8');
+            await page.locator('#sub').selectOption('English');
+            await page.locator('#month').selectOption('April');
+            await page.waitForFunction(() => /^1 \/ [1-9]\d*$/.test(document.querySelector('#counter')?.textContent || ''));
+            const mobile = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth, classPanel: document.querySelector('#classTab').getBoundingClientRect().width }));
+            if (mobile.document > mobile.viewport + 1 || mobile.classPanel > mobile.viewport + 1) throw new Error('Mobile layout overflows: ' + JSON.stringify(mobile));
+            if (errors.length) throw new Error('Browser JavaScript errors: ' + errors.join(' | '));
+            console.log('PASS: Class 8 individual tests for all four subjects (all available questions), mixed test (12), scoring/review, SLO filters, and mobile layout.');
+            await browser.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          python3 -m http.server 4173 --directory site >/tmp/class8-site.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          node class8-smoke.cjs

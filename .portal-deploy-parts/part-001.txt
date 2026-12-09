@@ -783,6 +783,7 @@ main,.container{width:100%;max-width:1200px;margin-left:auto!important;margin-ri
   <label for="student-name">Student Name</label>
   <input id="student-name" type="text" maxlength="80" placeholder="Enter student name">
 </div>
+<div class="notice" id="class8DraftNotice" role="status" style="display:none;margin:10px 0"><b>Class 8 practice bank:</b> This is the existing draft question set. Subject-specialist verification of every answer and source/SLO link is still pending. Use for practice only, not as an official examination paper.</div>
 <div class="panel">
                 </div></div>
 <div class="panel"><h2 style="margin:0 0 12px">Select Test Options</h2><div class="grid3"><div class="field"><label>Class</label><select id="cls"><option value="">Choose class</option></select></div><div class="field"><label>Subject</label><select id="sub" disabled><option value="">Choose subject</option></select></div><div class="field"><label>Month</label><select id="month" disabled><option value="">Choose month</option></select></div></div><select id="chapter" class="hide" aria-hidden="true" tabindex="-1" disabled><option value="">Monthly SLO-Based Test</option></select><p class="muted" id="monthlyTestHint">Choose Class, Subject and Month. Your test will open automatically after the final selection.</p><div class="summary" id="meta"></div><div class="actions no-print"><button class="btn secondary hide" id="classPdf">Download PDF</button></div></div>

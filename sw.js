@@ -2,16 +2,20 @@
  * PECTAA Smart Practice Portal — offline-first service worker.
  * Pre-caches the complete split portal so all 16 data parts are available offline.
  */
-const APP_CACHE = 'pectaa-mcqs-v115';
+const APP_CACHE = 'pectaa-mcqs-v116-class8';
 const FONT_CACHE = 'pectaa-fonts-v1';
-const PART_VERSION = '20261129-question-pool-fix-v115';
+const PART_VERSION = '20261207-class8-final-v116';
 const PARTS = Array.from({length:16}, (_,i) =>
   `./.portal-deploy-parts/part-${String(i+1).padStart(3,'0')}.txt?v=${PART_VERSION}`
 );
 const CLASS3_BANK_PARTS = Array.from({length:10}, (_,i) =>
   `./data/class3-final-v25-part-${String(i+1).padStart(2,'0')}.json?v=20261127-class3-v27`
 );
-const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(3).json?v=20261122-data85','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(4).json?v=20261122-data85','./data/mcq-update-part-01.txt?v=20261122-data85',...CLASS3_BANK_PARTS,...PARTS];
+const CLASS8_BANK_PARTS = Array.from({length:21}, (_,i) =>
+  `./data/class8-5168-staging-20261201/part-${String(i+1).padStart(2,'0')}.json?v=20261201-class8`
+);
+const CLASS8_SLO_REGISTRY = './data/class8-slo-300-staging-20261201.json?v=20261201-class8';
+const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(3).json?v=20261122-data85','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(4).json?v=20261122-data85','./data/mcq-update-part-01.txt?v=20261122-data85',...CLASS3_BANK_PARTS,...CLASS8_BANK_PARTS,CLASS8_SLO_REGISTRY,...PARTS];
 const FONT_HOSTS = new Set(['fonts.googleapis.com','fonts.gstatic.com']);
 
 self.addEventListener('install', event => {
@@ -24,7 +28,7 @@ self.addEventListener('install', event => {
         if (!response.ok) throw new Error('HTTP '+response.status+' for '+path);
         await cache.put(path, response);
       } catch (error) {
-        if (PARTS.includes(path) || CLASS3_BANK_PARTS.includes(path) || path === './index.html' || path === './') throw error;
+        if (PARTS.includes(path) || CLASS3_BANK_PARTS.includes(path) || CLASS8_BANK_PARTS.includes(path) || path === CLASS8_SLO_REGISTRY || path === './index.html' || path === './') throw error;
         // Optional manifest/icon files must not block installation.
       }
     }
