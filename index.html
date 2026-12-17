@@ -5,10 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PECTAA SMART PRACTICE PORTAL</title>
 <style>
-html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
-#portal-loader{max-width:680px;margin:12vh auto;padding:28px;text-align:center;background:#fff;border:1px solid #dbe3ef;border-radius:16px;box-shadow:0 8px 30px #102a4310}
-#portal-loader h2{margin:0 0 12px;color:#173b67}#portal-loader p{color:#52647b;line-height:1.6}
-#portal-loader progress{width:100%;height:12px}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f3f7fc;color:#172033}
+#portal-loader .loader-header{background:linear-gradient(118deg,#092f61,#104b79 56%,#00828d);color:#fff;text-align:center;padding:30px 18px 24px}
+#portal-loader .loader-header h1{margin:0 0 8px;font-size:clamp(1.45rem,4vw,2.4rem);line-height:1.12;font-weight:850}
+#portal-loader .loader-header p{margin:0;opacity:.92}
+#portal-loader .loader-cards{max-width:1000px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#portal-loader .loader-card{min-height:150px;border-radius:19px;border:1px solid #dfe9f3;background:linear-gradient(100deg,#eef4fb 40%,#f8fbff 50%,#eef4fb 60%);background-size:200% 100%;animation:portal-shimmer 1.2s infinite linear}
+#portal-loader #load-status{text-align:center;color:#52647b;margin:6px 18px 24px}
+@keyframes portal-shimmer{to{background-position:-200% 0}}
+@media(max-width:700px){#portal-loader .loader-cards{gap:10px;padding:0 9px}#portal-loader .loader-card{min-height:110px}}
 </style>
 <style id="mobile-compact-v48">
 /* Compact mobile layout: preserve portal features and MCQ data; reduce vertical scrolling. */
@@ -80,27 +85,22 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f4f7
 </style>
 </head>
 <body>
-<div id="portal-loader"><h2>PECTAA SMART PRACTICE PORTAL</h2><p id="load-status">Loading the updated portal and MCQ database…</p><progress id="load-progress" max="16" value="0"></progress></div>
+<div id="portal-loader" role="status" aria-busy="true"><div class="loader-header"><h1>PECTAA SMART PRACTICE PORTAL</h1><p>Learn • Practice • Improve</p></div><div class="loader-cards" aria-hidden="true"><div class="loader-card"></div><div class="loader-card"></div></div><p id="load-status">Opening portal…</p></div>
 <script>
 (async()=>{
  const parts=[".portal-deploy-parts/part-001.txt",".portal-deploy-parts/part-002.txt",".portal-deploy-parts/part-003.txt",".portal-deploy-parts/part-004.txt",".portal-deploy-parts/part-005.txt",".portal-deploy-parts/part-006.txt",".portal-deploy-parts/part-007.txt",".portal-deploy-parts/part-008.txt",".portal-deploy-parts/part-009.txt",".portal-deploy-parts/part-010.txt",".portal-deploy-parts/part-011.txt",".portal-deploy-parts/part-012.txt",".portal-deploy-parts/part-013.txt",".portal-deploy-parts/part-014.txt",".portal-deploy-parts/part-015.txt",".portal-deploy-parts/part-016.txt"];
- const chunks=[];
  const status=document.getElementById('load-status');
- const progress=document.getElementById('load-progress');
  try{
-  for(let i=0;i<parts.length;i++){
-   const response=await fetch('./'+parts[i]+'?v=20261218-bugfix-v121',{cache:'no-store'});
-   if(!response.ok) throw new Error('Could not load portal data part '+(i+1)+' (HTTP '+response.status+').');
-   chunks.push(await response.text());
-   progress.value=i+1;
-   status.textContent='Loading portal data… '+(i+1)+' / '+parts.length;
-  }
+  const chunks=await Promise.all(parts.map(async(part)=>{
+   const response=await fetch('./'+part+'?v=20261218-bugfix-v121');
+   if(!response.ok) throw new Error('Portal data could not be loaded (HTTP '+response.status+').');
+   return response.text();
+  }));
   const html=chunks.join('');
   if(!html.includes('</html>')||!html.includes('<!DOCTYPE')&&!html.includes('<!doctype')) throw new Error('The assembled portal file appears incomplete.');
   document.open();document.write(html);document.close();
  }catch(error){
   status.textContent='Portal could not be loaded: '+error.message+' Please refresh or contact the portal administrator.';
-  progress.remove();
  }
 })();
 </script>
