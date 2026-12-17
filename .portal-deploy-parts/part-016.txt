@@ -1518,4 +1518,25 @@ header.site-header h2{font-size:.9rem!important;letter-spacing:.08em!important;m
   .portal-choice,.btn,.test,header.site-header .header-links>a.header-support{transition:none!important}
 }
 </style>
+
+<style id="pectaa-modern-layout-v123-fixes">
+@media screen{
+  /* Centre social card icon + text as one group */
+  header.site-header .header-links>a.header-support{display:flex!important;align-items:center!important;justify-content:center!important;gap:11px!important;text-align:left!important}
+  /* Equal-height benefit cards */
+  .home-benefit{height:100%!important;box-sizing:border-box!important}
+  .home-benefit small{font-size:.82rem!important;line-height:1.45!important}
+  /* Answer options: one clear column, compact cards, obvious selection */
+  #opts,#schoolOpts{display:grid!important;grid-template-columns:1fr!important;gap:11px!important;margin:14px 0!important}
+  #opts .option,#schoolOpts .option{display:flex!important;flex-direction:row!important;align-items:center!important;min-height:0!important;height:auto!important;margin:0!important;padding:15px 18px!important;font-size:1.06rem!important}
+  #opts .option:has(>input:checked),#schoolOpts .option:has(>input:checked){background:#d7f0e9!important;border:2px solid #00828d!important;box-shadow:0 10px 24px rgba(0,130,141,.22),inset 0 0 0 1px #00828d!important}
+  #opts .option input[type=radio],#schoolOpts .option input[type=radio]{accent-color:#00828d!important}
+  /* While a class test is running, show only the test, not the selection form above it */
+  #classTab:has(>#testPanel:not(.hide))>.student-info,
+  #classTab:has(>#testPanel:not(.hide))>.panel:not(#testPanel){display:none!important}
+}
+@media screen and (max-width:700px){
+  #opts .option,#schoolOpts .option{padding:14px 15px!important;font-size:1rem!important}
+}
+</style>
 </body></html>
