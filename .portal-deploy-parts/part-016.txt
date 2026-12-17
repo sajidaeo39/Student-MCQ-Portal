@@ -18,7 +18,7 @@ const uniq=a=>[...new Set(a.filter(Boolean))];
 function fill(id,items,first){$(id).innerHTML=`<option value="">${esc(first)}</option>`+items.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');}
 function rankMonth(m){let i=months.indexOf(m);return i<0?99:i;}
 function setPrint(title,html){$('printArea').innerHTML=`<h1>${esc(title)}</h1>${html}`;window.print();}
-function activateTab(id){const isHome=id==='portalHome';const homeNav=$('backToHomeNav');if(homeNav)homeNav.style.display=isHome?'none':'flex';$('portalHome').classList.toggle('hide',!isHome);const statsPanel=document.querySelector('.summary-panel');if(statsPanel){statsPanel.classList.toggle('hide',!isHome);statsPanel.style.setProperty('display',isHome?'':'none','important');}document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hide',isHome||x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
+function activateTab(id){const isHome=id==='portalHome';const homeNav=$('backToHomeNav');if(homeNav)homeNav.style.display=isHome?'none':'flex';$('portalHome').classList.toggle('hide',!isHome);const statsPanel=document.querySelector('.summary-panel');if(statsPanel){statsPanel.classList.toggle('hide',!isHome);statsPanel.style.setProperty('display',isHome?'':'none','important');}document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hide',isHome||x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));const resultPage=$('portalResultPage');if(resultPage)resultPage.classList.add('hide');if(isHome)$('homeTestOptions')?.classList.add('hide');window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
 $('homeSlo').onclick=()=>activateTab('sloTab');$('homeTest').onclick=()=>{$('homeTestOptions').classList.toggle('hide');};$('homeClass').onclick=()=>activateTab('classTab');$('homeAeo').onclick=()=>activateTab('schoolTab');
 // Populate the independent MCQ bank.
@@ -69,7 +69,7 @@ function mixSubjectsForClass(n){return n<=5?['English','Urdu','Mathematics']:sub
 $('cls').onchange=()=>{let c=$('cls').value,n=c?+c.match(/\d+/)[0]:0;$('class8DraftNotice').style.display=c==='Class 8'?'block':'none';let ss=uniq(portalRows.filter(x=>x.class_name===c).map(x=>x.subject)).sort((a,b)=>subjects.indexOf(a)-subjects.indexOf(b));if(n>=3)ss.push(MIX);$('sub').innerHTML='<option value="">Choose subject</option>'+ss.map(x=>x===MIX?'<option value="'+MIX+'">AEO Tab Test</option>':'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');$('sub').disabled=!c;resetClassAfter('sub');};
 $('sub').onchange=()=>{let c=$('cls').value,sub=$('sub').value,allow=sub===MIX?mixSubjectsForClass(classNo()):[sub];let a=portalRows.filter(x=>x.class_name===c&&allow.includes(x.subject));let ms=months.filter(m=>a.some(x=>canonicalMonth(String(x.month||x.academic_month||'').trim())===m));fill('month',ms,'Choose month');$('month').disabled=!sub;resetClassAfter('month');};
 function classFiltered(){let c=$('cls').value,sub=$('sub').value,m=$('month').value,allow=sub===MIX?mixSubjectsForClass(classNo()):[sub];return portalRows.filter(x=>x.class_name===c&&allow.includes(x.subject)&&canonicalMonth(x.month)===canonicalMonth(m));}
-$('month').onchange=()=>{let a=classFiltered(),usable=validRows(a);fill('chapter',['Monthly Practice Test'],'Monthly Practice Test');$('chapter').value='Monthly Practice Test';$('chapter').disabled=false;$('meta').innerHTML=`<span class="pill">${usable.length} valid MCQs · ${new Set(usable.map(questionPatternKey)).size} patterns</span><span class="pill">Pattern-unique practice</span>`;resetTest();startClassTest();if(!$('testPanel').classList.contains('hide'))$('testPanel').scrollIntoView({behavior:'smooth',block:'start'});};$('chapter').onchange=()=>startClassTest();
+$('month').onchange=()=>{let a=classFiltered(),usable=validRows(a);fill('chapter',['Monthly Practice Test'],'Monthly Practice Test');$('chapter').value=$('month').value?'Monthly Practice Test':'';$('chapter').disabled=!$('month').value;$('meta').innerHTML=$('month').value?`<span class="pill">${usable.length} valid MCQs · ${new Set(usable.map(questionPatternKey)).size} patterns</span><span class="pill">Pattern-unique practice</span>`:'';resetTest();const startBtn=$('startClassTestBtn');if(startBtn)startBtn.disabled=!$('month').value||!usable.length;};$('chapter').onchange=()=>{};const startClassBtn=$('startClassTestBtn');if(startClassBtn)startClassBtn.onclick=()=>{startClassTest();if(!$('testPanel').classList.contains('hide'))$('testPanel').scrollIntoView({behavior:'smooth',block:'start'});};
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function questionKey(x){
  return String(x.question??x.question_statement??'').trim()
@@ -99,8 +99,8 @@ function choose(pool,n,key,random=true){
  return random?shuffle(chosen):chosen;
 }
 function resetClassAfter(which){if(which==='sub'){fill('month',[],'Choose month');$('month').disabled=true;}fill('chapter',[],'Choose test');$('chapter').disabled=true;$('meta').innerHTML='';resetTest();}
-function resetTest(){$('testPanel').classList.add('hide');$('retryWrap').classList.add('hide');$('result').classList.add('hide');$('classResultPdf').classList.add('hide');$('classPdf').classList.add('hide');questions=[];answers={};submitted=false;}
-function startClassTest(){let ch=$('chapter').value;if(!ch||!$('month').value)return;let a=classFiltered(),mix=$('sub').value===MIX,pool=[],key=['sample',$('cls').value,$('sub').value,$('month').value].join('|');if(mix){let ss=mixSubjectsForClass(classNo()),missing=[];for(let subject of ss){let p=validRows(a.filter(x=>x.subject===subject)),patternCount=new Set(p.map(questionPatternKey)).size;if(patternCount<3)missing.push(`${subject}: ${patternCount} unique patterns available (3 required)`);}if(missing.length){alert('No valid MCQs are available for: '+missing.join(', ')+'. Please select another month.');return;}pool=ss.flatMap(subject=>{let p=validRows(a.filter(x=>x.subject===subject));return choose(p,3,key+'|'+subject);});let uniqueTest=new Set();pool=pool.filter(q=>{let k=String(q.subject||'')+'|'+schoolQuestionId(q);if(uniqueTest.has(k))return false;uniqueTest.add(k);return true;});if(!pool.length){alert('No valid MCQs are available for this month.');return;}}else{let rows=validRows(a);pool=choose(rows,rows.length,key);}if(mix&&pool.length!==mixSubjectsForClass(classNo()).length*3){alert('Three different question patterns per subject are required for the mixed class test. The selected month does not have enough variety.');return;}if(!pool.length){alert('No new unique questions remain for this class, subject and month. Please select another month.');return;}questions=shuffle(pool);idx=0;answers={};submitted=false;$('classPdf').classList.remove('hide');$('testPanel').classList.remove('hide');$('testTitle').textContent='Monthly Practice Test';$('testSub').textContent=`${$('cls').value} · ${mix?mixSubjectsForClass(classNo()).join(' + '):$('sub').value} · ${$('month').value} · ${questions.length} questions`;$('retryWrap').classList.add('hide');renderQuestion();}
+function resetTest(){$('testPanel').classList.add('hide');$('retryWrap').classList.add('hide');$('result').classList.add('hide');$('classResultPdf').classList.add('hide');$('classPdf').classList.add('hide');questions=[];answers={};submitted=false;const wrap=$('classStartWrap'),btn=$('startClassTestBtn'),ready=!!($('month')?.value&&$('chapter')?.value);if(wrap)wrap.classList.toggle('hide',!ready);if(btn)btn.disabled=!ready;}
+function startClassTest(){let ch=$('chapter').value;if(!ch||!$('month').value)return;let a=classFiltered(),mix=$('sub').value===MIX,pool=[],key=['sample',$('cls').value,$('sub').value,$('month').value].join('|');if(mix){let ss=mixSubjectsForClass(classNo()),missing=[];for(let subject of ss){let p=validRows(a.filter(x=>x.subject===subject)),patternCount=new Set(p.map(questionPatternKey)).size;if(patternCount<3)missing.push(`${subject}: ${patternCount} unique patterns available (3 required)`);}if(missing.length){alert('No valid MCQs are available for: '+missing.join(', ')+'. Please select another month.');return;}pool=ss.flatMap(subject=>{let p=validRows(a.filter(x=>x.subject===subject));return choose(p,3,key+'|'+subject);});let uniqueTest=new Set();pool=pool.filter(q=>{let k=String(q.subject||'')+'|'+schoolQuestionId(q);if(uniqueTest.has(k))return false;uniqueTest.add(k);return true;});if(!pool.length){alert('No valid MCQs are available for this month.');return;}}else{let rows=validRows(a);pool=choose(rows,rows.length,key);}if(mix&&pool.length!==mixSubjectsForClass(classNo()).length*3){alert('Three different question patterns per subject are required for the mixed class test. The selected month does not have enough variety.');return;}if(!pool.length){alert('No new unique questions remain for this class, subject and month. Please select another month.');return;}questions=shuffle(pool);idx=0;answers={};submitted=false;$('classPdf').classList.remove('hide');$('testPanel').classList.remove('hide');$('testTitle').textContent='Monthly Practice Test';$('testSub').textContent=`${$('cls').value} · ${mix?mixSubjectsForClass(classNo()).join(' + '):$('sub').value} · ${$('month').value} · ${questions.length} questions`;$('retryWrap').classList.add('hide');$('classStartWrap')?.classList.add('hide');renderQuestion();}
 function renderQuestion(){let q=questions[idx];$('counter').textContent=`${idx+1} / ${questions.length}`;$('bar').style.width=((idx+1)/questions.length*100)+'%';$('qText').innerHTML=esc(q.question)+(q.question_ur?`<div class=\"urdu-question\" dir=\"rtl\">${esc(q.question_ur)}</div>`:'');$('opts').innerHTML=['a','b','c','d'].map((k,i)=>`<label class="option"><input type="radio" name="answer" value="${'ABCD'[i]}" ${answers[idx]==='ABCD'[i]?'checked':''} ${submitted?'disabled':''}><b>${'ABCD'[i]}.</b> ${esc(q['option_'+k])}${q['option_'+k+'_ur']?` <span class=\"urdu-option\" dir=\"rtl\">${esc(q['option_'+k+'_ur'])}</span>`:''}</label>`).join('');document.querySelectorAll('input[name=answer]').forEach(el=>el.onchange=()=>answers[idx]=el.value);$('prev').disabled=idx===0||submitted;$('skipNext').disabled=submitted||idx===questions.length-1;$('next').disabled=submitted||idx===questions.length-1;$('submitTest').disabled=submitted;}
 function advanceClass(){if(idx<questions.length-1){idx++;renderQuestion();}}
 function submitClassTest(){if(submitted)return;let correct=questions.reduce((n,q,i)=>n+(answers[i]===String(q.correct_answer).toUpperCase()?1:0),0),incorrect=questions.reduce((n,q,i)=>n+(!!answers[i]&&answers[i]!==String(q.correct_answer).toUpperCase()?1:0),0),unattempted=questions.length-correct-incorrect;submitted=true;$('result').classList.remove('hide');$('result').innerHTML=`<b>Result: ${correct} / ${questions.length}</b><br>Correct: ${correct} · Incorrect: ${incorrect} · Unattempted: ${unattempted}`;$('prev').disabled=true;$('next').disabled=true;$('skipNext').disabled=true;$('submitTest').disabled=true;document.querySelectorAll('#testPanel input[name="answer"]').forEach(e=>e.disabled=true);$('retryWrap').classList.remove('hide');$('classResultPdf').classList.remove('hide');}
@@ -175,8 +175,8 @@ $('schoolPrev').onclick=()=>{if(schoolIndex>0&&!schoolDone){schoolIndex--;render
 function schoolResultHtml(){let correct=schoolQuestions.reduce((n,q,i)=>n+(schoolAnswers[i]===String(q.correct_answer).toUpperCase()?1:0),0),incorrect=schoolQuestions.reduce((n,q,i)=>n+(!!schoolAnswers[i]&&schoolAnswers[i]!==String(q.correct_answer).toUpperCase()?1:0),0),unattempted=schoolQuestions.length-correct-incorrect;return `<h2>${esc($('schoolAttemptTitle').textContent)} — Result</h2><p>${esc($('schoolAttemptSub').textContent)}</p><h3>Correct: ${correct} · Incorrect: ${incorrect} · Unattempted: ${unattempted}</h3><table><thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct Answer</th><th>Status</th></tr></thead><tbody>${schoolQuestions.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.question)}</td><td>${esc(schoolAnswers[i]||'—')}</td><td>${esc(q.correct_answer)}</td><td>${!schoolAnswers[i]?'Unattempted':schoolAnswers[i]===String(q.correct_answer).toUpperCase()?'Correct':'Incorrect'}</td></tr>`).join('')}</tbody></table>`;}
 $('schoolResultPdf').onclick=()=>setPrint('AEO Tab Test Result',schoolResultHtml());
 $('schoolAttemptAgain').onclick=()=>{schoolDone=false;schoolAnswers={};schoolIndex=0;renderSchoolClasses();};
-$('schoolBackClasses').onclick=()=>{if(schoolDone||confirm('Quit this test? Your current answers will be discarded.')){stopPortalTimer();$('schoolAttemptPage').classList.add('hide');$('schoolClassPage').classList.remove('hide');}};
-$('quitClassTest').onclick=()=>{if(confirm('Quit this test? Your current answers will be discarded.')){stopPortalTimer();resetTest();}};
+$('schoolBackClasses').onclick=()=>{stopPortalTimer();schoolDone=false;schoolAnswers={};schoolIndex=0;$('schoolAttemptPage').classList.add('hide');$('schoolLevelPage').classList.add('hide');$('schoolClassPage').classList.remove('hide');$('schoolClassPage').scrollIntoView({behavior:'smooth',block:'start'});};
+$('quitClassTest').onclick=()=>{stopPortalTimer();resetTest();const wrap=$('classStartWrap');if(wrap&&!wrap.classList.contains('hide'))wrap.scrollIntoView({behavior:'smooth',block:'start'});};
 
 
 /* Countdown time limits for Class-wise and AEO sample tests. */
@@ -389,7 +389,7 @@ $('schoolResultPdf').onclick=()=>setPrint('AEO Sample Test Result',schoolResultH
     if(mix){$('sub').value=MIX;$('sub').dispatchEvent(new Event('change'));}
     const oldMonth=$('month').querySelector('option[value="'+CSS.escape(canonicalMonth($('testSub').textContent.split(' · ').slice(-2,-1)[0]||''))+'"]');
     const monthValue=oldMonth?oldMonth.value:$('month').options[$('month').options.length-1]?.value;
-    if(monthValue){$('month').value=monthValue;$('month').dispatchEvent(new Event('change'));}
+    if(monthValue){$('month').value=monthValue;$('month').dispatchEvent(new Event('change'));$('startClassTestBtn')?.click();}
     window.scrollTo({top:0,behavior:'smooth'});
    };
    actions.append(next);
@@ -399,14 +399,20 @@ $('schoolResultPdf').onclick=()=>setPrint('AEO Sample Test Result',schoolResultH
   document.getElementById('classTab')?.classList.add('hide');
   document.getElementById('schoolTab')?.classList.add('hide');
   document.getElementById('portalHome')?.classList.add('hide');
+  document.getElementById('homeTestOptions')?.classList.add('hide');
+  const statsPanel=document.querySelector('.summary-panel');
+  if(statsPanel){statsPanel.classList.add('hide');statsPanel.style.setProperty('display','none','important');}
+  const backNav=document.getElementById('backToHomeNav');if(backNav)backNav.style.display='flex';
   page.classList.remove('hide');
   review.onclick=()=>{
    const target=Array.from(page.querySelectorAll('.result-subheading')).find(el=>/Review Answers/i.test(el.textContent));
    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
   };
   home.onclick=()=>{
-   page.classList.add('hide');document.querySelectorAll('main .tabpage').forEach(el=>el.classList.add('hide'));
-   document.getElementById('portalHome')?.classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'});
+   page.classList.add('hide');
+   if(window.__pectaaNavigate)window.__pectaaNavigate('portalHome');
+   else{document.querySelectorAll('main .tabpage').forEach(el=>el.classList.add('hide'));
+   document.getElementById('portalHome')?.classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'});}
   };
   window.scrollTo({top:0,behavior:'smooth'});
  }
@@ -441,6 +447,8 @@ $('schoolResultPdf').onclick=()=>setPrint('AEO Sample Test Result',schoolResultH
   document.querySelectorAll('.tabpage').forEach(function(p){
    p.classList.toggle('hide',home||p.id!==id);
   });
+  var resultPage=byId('portalResultPage');if(resultPage)resultPage.classList.add('hide');
+  if(home){var menu=byId('homeTestOptions');if(menu)menu.classList.add('hide');}
   var stats=document.querySelector('.summary-panel');
   if(stats){stats.classList.toggle('hide',!home);stats.style.setProperty('display',home?'':'none','important');}
   var back=byId('backToHomeNav');
@@ -449,8 +457,10 @@ $('schoolResultPdf').onclick=()=>setPrint('AEO Sample Test Result',schoolResultH
    b.classList.toggle('active',b.dataset.tab===id);
    b.setAttribute('aria-current',b.dataset.tab===id?'page':'false');
   });
-  if(id==='classTab'){
-   ['schoolLevelPage','schoolClassPage','schoolAttemptPage'].forEach(function(x){var el=byId(x);if(el&&x!=='schoolLevelPage')el.classList.add('hide');});
+  if(id==='schoolTab'){
+   var attempt=byId('schoolAttemptPage'),classesPage=byId('schoolClassPage'),levelPage=byId('schoolLevelPage');
+   var active=(attempt&&!attempt.classList.contains('hide'))?attempt:((classesPage&&!classesPage.classList.contains('hide'))?classesPage:levelPage);
+   [levelPage,classesPage,attempt].forEach(function(el){if(el)el.classList.toggle('hide',el!==active);});
   }
   window.scrollTo({top:0,behavior:'auto'});
   return true;
