@@ -18,7 +18,7 @@ const validRows=rows=>rows.filter(x=>{
 const uniq=a=>[...new Set(a.filter(Boolean))];
 function fill(id,items,first){$(id).innerHTML=`<option value="">${esc(first)}</option>`+items.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');}
 function rankMonth(m){let i=months.indexOf(m);return i<0?99:i;}
-function setPrint(title,html){$('printArea').innerHTML=`<h1>${esc(title)}</h1>${html}`;window.print();}
+function setPrint(title,html){$('printArea').innerHTML=`<div style="text-align:center"><h1 style="margin:0">PECTAA SMART PRACTICE PORTAL</h1><p style="margin:2px 0 10px">Learn \u2022 Practice \u2022 Improve</p><h2 style="margin:0 0 8px">${esc(title)}</h2></div>${html}`;window.print();}
 function activateTab(id){const isHome=id==='portalHome';const homeNav=$('backToHomeNav');if(homeNav)homeNav.style.display=isHome?'none':'flex';$('portalHome').classList.toggle('hide',!isHome);const statsPanel=document.querySelector('.summary-panel');if(statsPanel){statsPanel.classList.toggle('hide',!isHome);statsPanel.style.setProperty('display',isHome?'':'none','important');}document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hide',isHome||x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));const resultPage=$('portalResultPage');if(resultPage)resultPage.classList.add('hide');if(isHome)$('homeTestOptions')?.classList.add('hide');window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>activateTab(b.dataset.tab));
 $('homeSlo').onclick=()=>activateTab('sloTab');$('homeTest').onclick=()=>{$('homeTestOptions').classList.toggle('hide');};$('homeClass').onclick=()=>activateTab('classTab');$('homeAeo').onclick=()=>activateTab('schoolTab');
@@ -1733,4 +1733,49 @@ body>header.site-header{text-align:center!important}
 body>header.site-header>h1,body>header.site-header>h2,body>header.site-header>.header-credit{display:block!important;width:100%!important;max-width:920px!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;box-sizing:border-box!important}
 </style><style>/* v148: social box labels on one line (desktop) */
 @media screen and (min-width:701px){body>header.site-header .header-links>a.header-support>span+span{white-space:nowrap!important}}
-</style></body></html>
+</style><script>
+/* v150: real SLO PDF file download with portal name */
+(function(){
+function esc2(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+async function downloadSloPdf(){
+  if(!sloReady()){alert('Please select Class and Month first.');return;}
+  const a=sloFiltered();
+  const cls=document.getElementById('sloClass').value, subj=document.getElementById('sloSubject').value||'All Subjects', mon=document.getElementById('sloMonth').value;
+  const btn=document.getElementById('sloPdf'); const old=btn.textContent; btn.disabled=true; btn.textContent='Preparing PDF...';
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#172b45;font-family:Arial,sans-serif;padding:36px 40px;box-sizing:border-box';
+  wrap.innerHTML='<div style="text-align:center;border-bottom:3px solid #087e8b;padding-bottom:12px;margin-bottom:14px">'
+    +'<div style="font-size:24px;font-weight:800;color:#17365d">PECTAA SMART PRACTICE PORTAL</div>'
+    +'<div style="font-size:12px;letter-spacing:2px;color:#087e8b;font-weight:700;margin-top:3px">LEARN \u2022 PRACTICE \u2022 IMPROVE</div>'
+    +'<div style="font-size:17px;font-weight:700;margin-top:10px">SLO Bank</div>'
+    +'<div style="font-size:12.5px;color:#475569;margin-top:3px">'+a.length+' SLOs \u00b7 '+esc2(cls)+' \u00b7 '+esc2(subj)+' \u00b7 '+esc2(mon)+'</div></div>'
+    +'<table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr>'
+    +['Class','Subject','Month','Chapter','SLO Description'].map(h=>'<th style="border:1px solid #cbd5e1;background:#17365d;color:#fff;padding:6px;text-align:left">'+h+'</th>').join('')
+    +'</tr></thead><tbody>'
+    +a.map((x,i)=>'<tr style="background:'+(i%2?'#f1f7fb':'#fff')+'">'+[x.class,x.subject,x.month,x.chapter,x.slo_desc].map(v=>'<td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top">'+esc2(v)+'</td>').join('')+'</tr>').join('')
+    +'</tbody></table>'
+    +'<div style="text-align:center;font-size:11px;color:#64748b;margin-top:14px">PECTAA SMART PRACTICE PORTAL \u00b7 Developed by: M.Sajid (A.E.O), Markaz Amli Moti, Okara</div>';
+  document.body.appendChild(wrap);
+  try{
+    if(!window.html2canvas) await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+    if(!window.jspdf) await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+    const pdf=new window.jspdf.jsPDF('p','mm','a4');
+    const pw=210, ph=297, imgH=canvas.height*pw/canvas.width;
+    let y=0, first=true;
+    while(y<imgH){
+      if(!first) pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,-y,pw,imgH);
+      y+=ph; first=false;
+    }
+    pdf.save('SLOs-'+cls.replace(/\s+/g,'-')+'-'+mon.replace(/[^A-Za-z]+/g,'-')+'.pdf');
+  }catch(e){
+    const pa=document.getElementById('printArea'); pa.innerHTML=wrap.innerHTML; window.print();
+  }finally{
+    wrap.remove(); btn.disabled=false; btn.textContent=old;
+  }
+}
+const b=document.getElementById('sloPdf'); if(b) b.onclick=downloadSloPdf;
+})();
+</script></body></html>
