@@ -1810,8 +1810,8 @@ async function downloadSloPdf(){
       let end=Math.min(y+pageCss,totalH);
       if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end); if(cand.length) end=cand[cand.length-1];}
       const canvas=await html2canvas(wrap,{scale:1.6,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
-      if(!first) pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.78),'JPEG',0,0,pw,(end-y)*pw/794);
+      if(!first){pdf.addPage();pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(23,54,93);pdf.text('PECTAA SMART PRACTICE PORTAL',pw/2,11,{align:'center'});pdf.setFontSize(7);pdf.setTextColor(8,126,139);pdf.text('LEARN - PRACTICE - IMPROVE',pw/2,15.5,{align:'center'});pdf.addImage(canvas.toDataURL('image/jpeg',0.78),'JPEG',0,19,pw,(end-y)*pw/794*(ph-19)/ph);}
+      else pdf.addImage(canvas.toDataURL('image/jpeg',0.78),'JPEG',0,0,pw,(end-y)*pw/794);
       y=end; first=false;
     }
     pdf.save('SLOs-'+cls.replace(/\s+/g,'-')+'-'+mon.replace(/[^A-Za-z]+/g,'-')+'.pdf');
