@@ -7,8 +7,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const classes=[...new Set(DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8;}).map(x=>x.class_name))].sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
 const subjects=['English','Urdu','Mathematics','Science'];
-const portalRows=DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8&&(n<=5?['English','Urdu','Mathematics'].includes(x.subject):['English','Urdu','Mathematics','Science'].includes(x.subject));});
-const portalSLOs=SLOS.filter(x=>{const n=Number(String(x.class||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8&&(n<=5?['English','Urdu','Mathematics'].includes(x.subject):['English','Urdu','Mathematics','Science'].includes(x.subject));});
+const portalRows=DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8&&['English','Urdu','Mathematics','Science'].includes(x.subject);});
+const portalSLOs=SLOS.filter(x=>{const n=Number(String(x.class||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8&&['English','Urdu','Mathematics','Science'].includes(x.subject);});
 const months=['April','May','August / September','October','November','December','January','February'];
 function canonicalMonth(m){const raw=String(m??'').trim(),key=raw.toLowerCase().replace(/[\s._-]/g,'');if(['august','september','aug/sep','augsep','august/september','september/august'].includes(key))return 'August / September';return months.find(x=>x.toLowerCase()===raw.toLowerCase())||raw;}
 const validRows=rows=>rows.filter(x=>{
@@ -28,7 +28,7 @@ for(const [id,vals] of [['bankClass',classes],['sloClass',classes]])fill(id,vals
 for(const [id,vals] of [['bankSubject',subjects],['sloSubject',subjects]])fill(id,vals,'All Subjects');
 for(const [id,vals] of [['bankMonth',months],['schoolMonth',months]])fill(id,vals,id==='schoolMonth'?'All available months':'All Months');
 fill('sloMonth',uniq(SLOS.map(x=>canonicalMonth(x.month))).sort((a,b)=>rankMonth(a)-rankMonth(b)),'Choose month');
-function subjectsForClass(n){return n<=5?['English','Urdu','Mathematics']:subjects;}
+function subjectsForClass(n){return n<=3?['English','Urdu','Mathematics']:subjects;}
 $('bankClass').onchange=()=>{const n=Number(String($('bankClass').value).match(/\d+/)?.[0]||0);fill('bankSubject',n?subjectsForClass(n):subjects,'All Subjects');drawBank();};
 $('sloClass').onchange=()=>{const n=Number(String($('sloClass').value).match(/\d+/)?.[0]||0);fill('sloSubject',n?subjectsForClass(n):subjects,'All Subjects');drawSlos();};
 $('schoolMonth').onchange=()=>{let ready=!!$('schoolMonth').value;$('schoolLevelCards').querySelectorAll('[data-level]').forEach(b=>b.disabled=!ready);$('schoolClassPage').classList.add('hide');$('schoolAttemptPage').classList.add('hide');$('schoolLevelPage').classList.remove('hide');};
@@ -66,7 +66,7 @@ $('sloPdf').onclick=()=>{if(!sloReady()){alert('Please select Class, Subject and
 // Class-wise practice test selectors.
 fill('cls',classes,'Choose class');let questions=[],idx=0,answers={},submitted=false;const HISTORY_KEY='pectaa_unique_question_history_v4';let attemptHistory={};try{attemptHistory=JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}')||{};}catch(e){attemptHistory={};}const MIX='__MIX__';
 function classNo(){return +$('cls').value.match(/\d+/)[0];}
-function mixSubjectsForClass(n){return n<=5?['English','Urdu','Mathematics']:subjects;}
+function mixSubjectsForClass(n){return n<=3?['English','Urdu','Mathematics']:subjects;}
 $('cls').onchange=()=>{let c=$('cls').value,n=c?+c.match(/\d+/)[0]:0;$('class8DraftNotice').style.display=c==='Class 8'?'block':'none';let ss=uniq(portalRows.filter(x=>x.class_name===c).map(x=>x.subject)).sort((a,b)=>subjects.indexOf(a)-subjects.indexOf(b));if(n>=3)ss.push(MIX);$('sub').innerHTML='<option value="">Choose subject</option>'+ss.map(x=>x===MIX?'<option value="'+MIX+'">AEO Tab Test</option>':'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');$('sub').disabled=!c;resetClassAfter('sub');};
 $('sub').onchange=()=>{let c=$('cls').value,sub=$('sub').value,allow=sub===MIX?mixSubjectsForClass(classNo()):[sub];let a=portalRows.filter(x=>x.class_name===c&&allow.includes(x.subject));let ms=months.filter(m=>a.some(x=>canonicalMonth(String(x.month||x.academic_month||'').trim())===m));fill('month',ms,'Choose month');$('month').disabled=!sub;resetClassAfter('month');};
 function classFiltered(){let c=$('cls').value,sub=$('sub').value,m=$('month').value,allow=sub===MIX?mixSubjectsForClass(classNo()):[sub];return portalRows.filter(x=>x.class_name===c&&allow.includes(x.subject)&&canonicalMonth(x.month)===canonicalMonth(m));}
