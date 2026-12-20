@@ -25,8 +25,7 @@ async function setPrint(title,html){
  const wrap=document.createElement('div');
  wrap.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#172b45;font-family:Arial,sans-serif;padding:36px 40px;box-sizing:border-box';
  wrap.innerHTML=header+html+footer;
- if(/Result/i.test(title)){wrap.querySelectorAll('.review-item').forEach(el=>el.remove());wrap.querySelectorAll('.result-subheading').forEach(el=>{if(/Review/i.test(el.textContent))el.remove();});}
- const fix=document.createElement('style');fix.textContent='.score-circle{background:#eef6fb!important;border:6px solid #087e8b!important;border-radius:50%!important;width:130px!important;height:130px!important;margin:10px auto!important;display:flex!important;align-items:center!important;justify-content:center!important}.score-circle-inner{background:transparent!important;text-align:center!important}.stats-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:9px!important;margin:14px 0!important}.stat-item{background:#f3f8fb!important;border:1px solid #dce7ef!important;border-radius:12px!important;padding:13px 7px!important;text-align:center!important}.stat-item strong{display:block!important;font-size:22px!important;color:#173b66!important}.result-heading,.result-meta{text-align:center!important}.subject-track{background:#e2e8f0!important;height:10px!important;border-radius:6px!important}.subject-fill{background:#087e8b!important;height:10px!important;border-radius:6px!important}';
+ const fix=document.createElement('style');fix.textContent='.score-circle{background:#eef6fb!important;border:6px solid #087e8b!important;border-radius:50%!important;width:130px!important;height:130px!important;margin:10px auto!important;display:flex!important;align-items:center!important;justify-content:center!important}.score-circle-inner{background:transparent!important;text-align:center!important}.stats-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:9px!important;margin:14px 0!important}.stat-item{background:#f3f8fb!important;border:1px solid #dce7ef!important;border-radius:12px!important;padding:13px 7px!important;text-align:center!important}.stat-item strong{display:block!important;font-size:22px!important;color:#173b66!important}.result-heading,.result-meta{text-align:center!important}.subject-track{background:#e2e8f0!important;height:10px!important;border-radius:6px!important}.subject-fill{background:#087e8b!important;height:10px!important;border-radius:6px!important}.review-item{border:1px solid #dce7ef!important;border-radius:8px!important;padding:7px 10px!important;margin:0 0 7px!important;font-size:11px!important;line-height:1.35!important}.review-item ol{margin:4px 0!important;padding-left:20px!important}.review-item p{margin:3px 0!important}.urdu-question,.urdu-option{font-size:12px!important}';
  wrap.appendChild(fix);
  wrap.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.borderCollapse='collapse';t.style.fontSize='11.5px';});
  wrap.querySelectorAll('th,td').forEach(c=>{c.style.border='1px solid #cbd5e1';c.style.padding='6px';c.style.verticalAlign='top';c.style.textAlign='left';});
@@ -42,9 +41,9 @@ async function setPrint(title,html){
   while(y<totalH){
    let end=Math.min(y+pageCss,totalH);
    if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end);if(cand.length)end=cand[cand.length-1];}
-   const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
+   const canvas=await html2canvas(wrap,{scale:1.6,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
    if(!first)pdf.addPage();
-   pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,(end-y)*pw/794);
+   pdf.addImage(canvas.toDataURL('image/jpeg',0.78),'JPEG',0,0,pw,(end-y)*pw/794);
    y=end;first=false;
   }
   pdf.save(String(title||'Portal').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.pdf');
@@ -1802,9 +1801,9 @@ async function downloadSloPdf(){
     while(y<totalH){
       let end=Math.min(y+pageCss,totalH);
       if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end); if(cand.length) end=cand[cand.length-1];}
-      const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
+      const canvas=await html2canvas(wrap,{scale:1.6,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
       if(!first) pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,(end-y)*pw/794);
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.78),'JPEG',0,0,pw,(end-y)*pw/794);
       y=end; first=false;
     }
     pdf.save('SLOs-'+cls.replace(/\s+/g,'-')+'-'+mon.replace(/[^A-Za-z]+/g,'-')+'.pdf');
