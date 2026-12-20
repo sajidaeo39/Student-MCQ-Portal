@@ -92,10 +92,16 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f3f7
  const status=document.getElementById('load-status');
  try{
   const chunks=await Promise.all(parts.map(async(part)=>{
-   const response=await fetch('./'+part+'?v=20261221-slourdu-v162');
+   const response=await fetch('./'+part+'?v=20261221-fastload-v163');
    if(!response.ok) throw new Error('Portal data could not be loaded (HTTP '+response.status+').');
    return response.text();
   }));
+  const dataFiles=[];
+  [1,2,4,5,6,7,8].forEach(c=>{for(let i=1;i<=10;i++)dataFiles.push('./data/class'+c+'-final-v'+(c===4?3:1)+'-part-'+String(i).padStart(2,'0')+'.json');});
+  for(let i=1;i<=10;i++)dataFiles.push('./data/class3-final-v25-part-'+String(i).padStart(2,'0')+'.json');
+  dataFiles.push('./Classes_1_to_8_Portal_Ready_MCQ_Data%20(3).json','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(4).json','./data/mcq-update-part-01.txt');
+  window.__DATA_CACHE={};
+  await Promise.all(dataFiles.map(async(f)=>{try{const r=await fetch(f+'?v=20261220-urdu143');if(r.ok)window.__DATA_CACHE[f]=await r.text();}catch(e){}}));
   const html=chunks.join('');
   if(!html.includes('</html>')||!html.includes('<!DOCTYPE')&&!html.includes('<!doctype')) throw new Error('The assembled portal file appears incomplete.');
   document.open();document.write(html);document.close();
