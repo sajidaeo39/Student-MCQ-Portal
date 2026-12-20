@@ -13,13 +13,15 @@ const DATA=(()=>{
  const class4Parts=Array.from({length:10},(_,i)=>safeLoad('./data/class4-final-v3-part-'+String(i+1).padStart(2,'0')+'.json?v=20261220-class4det')).flat();
  const useNewClass4=class4Parts.length===6520&&class4Parts.every(x=>Number(x.class_num||0)===4);
  if(!useNewClass4)console.warn('PECTAA: Class 4 bank incomplete; retaining previous Class 4 questions. Loaded '+class4Parts.length+' records.');
+ const class5Parts=Array.from({length:10},(_,i)=>safeLoad('./data/class5-final-v1-part-'+String(i+1).padStart(2,'0')+'.json?v=20261220-class5det')).flat();
+ const useNewClass5=class5Parts.length===6680&&class5Parts.every(x=>Number(x.class_num||0)===5);
  const olderSources=[
   ...safeLoad('./data/mcq-update-part-01.txt'),
   ...safeLoad('./Classes_1_to_8_Portal_Ready_MCQ_Data%20(3).json'),
   ...safeLoad('./Classes_1_to_8_Portal_Ready_MCQ_Data%20(4).json'),
   ...LEGACY_DATA
  ];
- const sources=[...(useNewClass3?class3Parts:[]),...(useNewClass8?class8Parts:[]),...(useNewClass4?class4Parts:[]),...olderSources.filter(x=>{const n=Number(x.class_num||String(x.class_name||x.class||x.grade||'').match(/[0-9]+/)?.[0]||0);return (!useNewClass3||n!==3)&&(!useNewClass8||n!==8)&&(!useNewClass4||n!==4);})];
+ const sources=[...(useNewClass3?class3Parts:[]),...(useNewClass8?class8Parts:[]),...(useNewClass4?class4Parts:[]),...(useNewClass5?class5Parts:[]),...olderSources.filter(x=>{const n=Number(x.class_num||String(x.class_name||x.class||x.grade||'').match(/[0-9]+/)?.[0]||0);return (!useNewClass3||n!==3)&&(!useNewClass8||n!==8)&&(!useNewClass4||n!==4)&&(!useNewClass5||n!==5);})];
  const seen=new Set(),out=[];
  for(const x of sources){
   const q=String(x.question||x.question_statement||x.question_text||x.stem||'').trim();
