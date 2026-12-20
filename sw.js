@@ -2,9 +2,9 @@
  * PECTAA Smart Practice Portal — offline-first service worker.
  * Pre-caches the complete split portal so all 16 data parts are available offline.
  */
-const APP_CACHE = 'pectaa-mcqs-v135-class5det';
+const APP_CACHE = 'pectaa-mcqs-v136-class6det';
 const FONT_CACHE = 'pectaa-fonts-v1';
-const PART_VERSION = '20261220-class5det-v135';
+const PART_VERSION = '20261220-class6det-v136';
 const PARTS = Array.from({length:16}, (_,i) =>
   `./.portal-deploy-parts/part-${String(i+1).padStart(3,'0')}.txt?v=${PART_VERSION}`
 );
