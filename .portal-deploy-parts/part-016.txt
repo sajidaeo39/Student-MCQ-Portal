@@ -5,10 +5,10 @@ const SLOS=(SLOS_UPDATE.length===300?[...SLOS_BASE.filter(x=>Number(String(x.cla
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const classes=[...new Set(DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=3&&n<=8;}).map(x=>x.class_name))].sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
+const classes=[...new Set(DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8;}).map(x=>x.class_name))].sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
 const subjects=['English','Urdu','Mathematics','Science'];
-const portalRows=DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=3&&n<=8&&(n<=5?['English','Urdu','Mathematics'].includes(x.subject):['English','Urdu','Mathematics','Science'].includes(x.subject));});
-const portalSLOs=SLOS.filter(x=>{const n=Number(String(x.class||'').match(/\d+/)?.[0]||0);return n>=3&&n<=8&&(n<=5?['English','Urdu','Mathematics'].includes(x.subject):['English','Urdu','Mathematics','Science'].includes(x.subject));});
+const portalRows=DATA.filter(x=>{const n=Number(x.class_num||String(x.class_name||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8&&(n<=5?['English','Urdu','Mathematics'].includes(x.subject):['English','Urdu','Mathematics','Science'].includes(x.subject));});
+const portalSLOs=SLOS.filter(x=>{const n=Number(String(x.class||'').match(/\d+/)?.[0]||0);return n>=1&&n<=8&&(n<=5?['English','Urdu','Mathematics'].includes(x.subject):['English','Urdu','Mathematics','Science'].includes(x.subject));});
 const months=['April','May','August / September','October','November','December','January','February'];
 function canonicalMonth(m){const raw=String(m??'').trim(),key=raw.toLowerCase().replace(/[\s._-]/g,'');if(['august','september','aug/sep','augsep','august/september','september/august'].includes(key))return 'August / September';return months.find(x=>x.toLowerCase()===raw.toLowerCase())||raw;}
 const validRows=rows=>rows.filter(x=>{
