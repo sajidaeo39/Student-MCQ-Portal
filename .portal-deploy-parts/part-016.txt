@@ -27,6 +27,7 @@ async function setPrint(title,html){
  wrap.innerHTML=header+html+footer;
  const fix=document.createElement('style');fix.textContent='.score-circle{background:#eef6fb!important;border:6px solid #087e8b!important;border-radius:50%!important;width:130px!important;height:130px!important;margin:10px auto!important;display:flex!important;align-items:center!important;justify-content:center!important}.score-circle-inner{background:transparent!important;text-align:center!important}.stats-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:9px!important;margin:14px 0!important}.stat-item{background:#f3f8fb!important;border:1px solid #dce7ef!important;border-radius:12px!important;padding:13px 7px!important;text-align:center!important}.stat-item strong{display:block!important;font-size:22px!important;color:#173b66!important}.result-heading,.result-meta{text-align:center!important}.subject-track{background:#e2e8f0!important;height:10px!important;border-radius:6px!important}.subject-fill{background:#087e8b!important;height:10px!important;border-radius:6px!important}.review-item{border:1px solid #dce7ef!important;border-radius:8px!important;padding:7px 10px!important;margin:0 0 7px!important;font-size:11px!important;line-height:1.35!important}.review-item ol{margin:4px 0!important;padding-left:20px!important}.review-item p{margin:3px 0!important}.urdu-question,.urdu-option,[dir=rtl]{font-family:"Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif!important;font-size:13px!important;line-height:2!important}';
  wrap.appendChild(fix);
+ wrap.querySelectorAll('.result-subheading').forEach(el=>{if(/Review/i.test(el.textContent)){const h=document.createElement('div');h.setAttribute('data-page-break','1');h.innerHTML='<div style="text-align:center;font-size:15px;font-weight:800;color:#17365d;padding-top:28px">PECTAA SMART PRACTICE PORTAL</div><div style="text-align:center;font-size:10px;letter-spacing:2px;color:#087e8b;font-weight:700;margin:3px 0 18px">LEARN \u2022 PRACTICE \u2022 IMPROVE</div>';el.parentNode.insertBefore(h,el);}});
  wrap.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.borderCollapse='collapse';t.style.fontSize='11.5px';});
  wrap.querySelectorAll('th,td').forEach(c=>{c.style.border='1px solid #cbd5e1';c.style.padding='6px';c.style.verticalAlign='top';c.style.textAlign='left';});
  wrap.querySelectorAll('th').forEach(c=>{c.style.background='#17365d';c.style.color='#fff';});
@@ -37,10 +38,13 @@ async function setPrint(title,html){
   const pw=210,ph=297,pageCss=Math.floor(ph/pw*794);
   const totalH=wrap.scrollHeight;
   const rowTops=[...wrap.querySelectorAll('tr,.test-question,.review-item')].map(el=>el.offsetTop);
+  const breaks=[...wrap.querySelectorAll('[data-page-break]')].map(el=>el.offsetTop);
   let y=0,first=true;
   while(y<totalH){
    let end=Math.min(y+pageCss,totalH);
-   if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end);if(cand.length)end=cand[cand.length-1];}
+   const mb=breaks.find(t=>t>y+10&&t<=end);
+   if(mb)end=mb;
+   else if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end);if(cand.length)end=cand[cand.length-1];}
    const canvas=await html2canvas(wrap,{scale:1.6,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
    if(!first)pdf.addPage();
    pdf.addImage(canvas.toDataURL('image/jpeg',0.78),'JPEG',0,0,pw,(end-y)*pw/794);
