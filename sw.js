@@ -4,7 +4,7 @@
  */
 const APP_CACHE = 'pectaa-mcqs-v137-class6det';
 const FONT_CACHE = 'pectaa-fonts-v1';
-const PART_VERSION = '20261220-jameel-v157';
+const PART_VERSION = '20261220-jameel-v158';
 const PARTS = Array.from({length:16}, (_,i) =>
   `./.portal-deploy-parts/part-${String(i+1).padStart(3,'0')}.txt?v=${PART_VERSION}`
 );
