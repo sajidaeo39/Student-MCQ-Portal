@@ -1730,4 +1730,6 @@ body>header.site-header .header-links>a.header-support{display:flex!important;fl
 </style><style>/* v147: centre portal name in header */
 body>header.site-header{text-align:center!important}
 body>header.site-header>h1,body>header.site-header>h2,body>header.site-header>.header-credit{display:block!important;width:100%!important;max-width:920px!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;box-sizing:border-box!important}
+</style><style>/* v148: social box labels on one line (desktop) */
+@media screen and (min-width:701px){body>header.site-header .header-links>a.header-support>span+span{white-space:nowrap!important}}
 </style></body></html>
