@@ -34,7 +34,7 @@ async function setPrint(title,html){
  wrap.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.borderCollapse='collapse';t.style.fontSize='11.5px';});
  wrap.querySelectorAll('th,td').forEach(c=>{c.style.border='1px solid #cbd5e1';c.style.padding='6px';c.style.verticalAlign='top';c.style.textAlign='left';});
  wrap.querySelectorAll('th').forEach(c=>{c.style.background='#17365d';c.style.color='#fff';});
- document.body.appendChild(wrap);
+ document.body.appendChild(wrap);try{wrapUrdu(wrap);}catch(e){}
  try{
   await loadPdfLibs();try{await document.fonts.load('16px "Jameel Noori Nastaleeq"');await document.fonts.ready;}catch(e){}
   const pdf=new window.jspdf.jsPDF('p','mm','a4');
@@ -1787,7 +1787,7 @@ async function downloadSloPdf(){
   const btn=document.getElementById('sloPdf'); const old=btn.textContent; btn.disabled=true; btn.textContent='Preparing PDF...';
   const wrap=document.createElement('div');
   wrap.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#172b45;font-family:Arial,sans-serif;padding:36px 40px;box-sizing:border-box';
-  wrap.innerHTML='<style>[dir=rtl]{font-family:\'Jameel Noori Nastaleeq\',\'Noto Nastaliq Urdu\',serif!important}</style><div style="text-align:center;border-bottom:3px solid #087e8b;padding-bottom:12px;margin-bottom:14px">'
+  wrap.innerHTML='<style>[dir=rtl],.urdu-text{font-family:\'Jameel Noori Nastaleeq\',\'Noto Nastaliq Urdu\',serif!important;line-height:2}</style><div style="text-align:center;border-bottom:3px solid #087e8b;padding-bottom:12px;margin-bottom:14px">'
     +'<div style="font-size:24px;font-weight:800;color:#17365d">PECTAA SMART PRACTICE PORTAL</div>'
     +'<div style="font-size:12px;letter-spacing:2px;color:#087e8b;font-weight:700;margin-top:3px">LEARN \u2022 PRACTICE \u2022 IMPROVE</div>'
     +'<div style="font-size:17px;font-weight:700;margin-top:10px">SLO Bank</div>'
@@ -1798,7 +1798,7 @@ async function downloadSloPdf(){
     +a.map((x,i)=>'<tr style="background:'+(i%2?'#f1f7fb':'#fff')+'">'+[x.class,x.subject,x.month,x.chapter,x.slo_desc].map(v=>'<td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top">'+esc2(v)+'</td>').join('')+'</tr>').join('')
     +'</tbody></table>'
     +'<div style="text-align:center;font-size:11px;color:#64748b;margin-top:14px">PECTAA SMART PRACTICE PORTAL \u00b7 Developed by: M.Sajid (A.E.O), Markaz Amli Moti, Okara</div>';
-  document.body.appendChild(wrap);
+  document.body.appendChild(wrap);try{wrapUrdu(wrap);}catch(e){}
   try{
     if(!window.html2canvas) await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
     if(!window.jspdf) await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');try{await document.fonts.load('16px "Jameel Noori Nastaleeq"');await document.fonts.ready;}catch(e){}
