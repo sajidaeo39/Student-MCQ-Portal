@@ -48,21 +48,22 @@ function drawBank(){
 $('bankSearch').addEventListener('input',drawBank);drawBank();
 function sloFiltered(){
  // The SLO search box was intentionally removed from the interface.
- return portalSLOs.filter(x=>x.class===$('sloClass').value&&x.subject===$('sloSubject').value&&canonicalMonth(x.month)===canonicalMonth($('sloMonth').value));
+ const subj=$('sloSubject').value;const order={English:0,Urdu:1,Mathematics:2,Science:3};
+ return portalSLOs.filter(x=>x.class===$('sloClass').value&&(!subj||x.subject===subj)&&canonicalMonth(x.month)===canonicalMonth($('sloMonth').value)).sort((a,b)=>(order[a.subject]??9)-(order[b.subject]??9));
 }
 function drawSlos(){
- let ready=$('sloClass').value&&$('sloSubject').value&&$('sloMonth').value;
+ let ready=$('sloClass').value&&$('sloMonth').value;
  $('sloPrompt').classList.toggle('hide',!!ready);$('sloTableWrap').classList.toggle('hide',!ready);
- if(!ready){$('sloCount').textContent='Select Class, Subject and Month';$('sloRows').innerHTML='';return;}
+ if(!ready){$('sloCount').textContent='Select Class and Month';$('sloRows').innerHTML='';return;}
  let a=sloFiltered();$('sloCount').textContent=`${a.length.toLocaleString()} matching SLOs`;
  $('sloRows').innerHTML=a.map(x=>`<tr><td>${esc(x.class)}</td><td>${esc(x.subject)}</td><td>${esc(x.month)}</td><td>${esc(x.chapter)}</td><td>${esc(x.slo_desc)}</td></tr>`).join('');
 }
 ['sloClass','sloSubject','sloMonth'].forEach(id=>$(id).addEventListener('change',drawSlos));
 drawSlos();
 function bankReady(){return !!($('bankClass').value&&$('bankSubject').value&&$('bankMonth').value);}
-function sloReady(){return !!($('sloClass').value&&$('sloSubject').value&&$('sloMonth').value);}
+function sloReady(){return !!($('sloClass').value&&$('sloMonth').value);}
 $('bankPdf').onclick=()=>{if(!bankReady()){alert('Please select Class, Subject and Month first.');return;}let a=bankFiltered();setPrint('MCQ Bank',`<p>${a.length} MCQs · ${esc($('bankClass').value)} · ${esc($('bankSubject').value)} · ${esc($('bankMonth').value)}</p><table><thead><tr><th>Class</th><th>Subject</th><th>Month</th><th>Chapter</th><th>SLO</th><th>Question</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.class_name)}</td><td>${esc(x.subject)}</td><td>${esc(x.month)}</td><td>${esc(x.ch_name||x.ch_num)}</td><td>${esc(x.slo_id)}</td><td>${esc(x.question)}</td></tr>`).join('')}</tbody></table>`);};
-$('sloPdf').onclick=()=>{if(!sloReady()){alert('Please select Class, Subject and Month first.');return;}let a=sloFiltered();setPrint('SLO Bank',`<p>${a.length} SLOs · ${esc($('sloClass').value)} · ${esc($('sloSubject').value)} · ${esc($('sloMonth').value)}</p><table><thead><tr><th>Class</th><th>Subject</th><th>Month</th><th>Chapter</th><th>Description</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.class)}</td><td>${esc(x.subject)}</td><td>${esc(x.month)}</td><td>${esc(x.chapter)}</td><td>${esc(x.slo_desc)}</td></tr>`).join('')}</tbody></table>`);};
+$('sloPdf').onclick=()=>{if(!sloReady()){alert('Please select Class and Month first.');return;}let a=sloFiltered();setPrint('SLO Bank',`<p>${a.length} SLOs · ${esc($('sloClass').value)} · ${esc($('sloSubject').value||'All Subjects')} · ${esc($('sloMonth').value)}</p><table><thead><tr><th>Class</th><th>Subject</th><th>Month</th><th>Chapter</th><th>Description</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.class)}</td><td>${esc(x.subject)}</td><td>${esc(x.month)}</td><td>${esc(x.chapter)}</td><td>${esc(x.slo_desc)}</td></tr>`).join('')}</tbody></table>`);};
 // Class-wise practice test selectors.
 fill('cls',classes,'Choose class');let questions=[],idx=0,answers={},submitted=false;const HISTORY_KEY='pectaa_unique_question_history_v4';let attemptHistory={};try{attemptHistory=JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}')||{};}catch(e){attemptHistory={};}const MIX='__MIX__';
 function classNo(){return +$('cls').value.match(/\d+/)[0];}
@@ -115,7 +116,7 @@ $('schoolPaper').innerHTML=html;$('schoolPaper').classList.remove('hide');$('sch
 $('schoolPdf').onclick=()=>{if($('schoolPaper').classList.contains('hide')){alert('Please generate the school-wise test first.');return;}setPrint('School-wise AEO Tab Test',$('schoolPaper').innerHTML);};
 
 // Additional student-facing downloads and sequential school-level test flow.
-$('sloPdf').onclick=()=>{if(!sloReady()){alert('Please select Class, Subject and Month first.');return;}let a=sloFiltered();let html=`<table><thead><tr><th>Class</th><th>Subject</th><th>Month</th><th>Chapter</th><th>Description</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.class)}</td><td>${esc(x.subject)}</td><td>${esc(x.month)}</td><td>${esc(x.chapter)}</td><td>${esc(x.slo_desc)}</td></tr>`).join('')}</tbody></table>`;setPrint('SLO Bank',`<p>${a.length} SLOs</p>${html}`);};
+$('sloPdf').onclick=()=>{if(!sloReady()){alert('Please select Class and Month first.');return;}let a=sloFiltered();let html=`<table><thead><tr><th>Class</th><th>Subject</th><th>Month</th><th>Chapter</th><th>Description</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.class)}</td><td>${esc(x.subject)}</td><td>${esc(x.month)}</td><td>${esc(x.chapter)}</td><td>${esc(x.slo_desc)}</td></tr>`).join('')}</tbody></table>`;setPrint('SLO Bank',`<p>${a.length} SLOs</p>${html}`);};
 // Class-wise practice: enforce one-question-at-a-time completion and downloadable result.
 function classResultHtml(){
  const correct=questions.reduce((n,q,i)=>n+(answers[i]===String(q.correct_answer).toUpperCase()?1:0),0);
