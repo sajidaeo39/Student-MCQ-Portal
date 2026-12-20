@@ -10,8 +10,8 @@ const DATA=(()=>{
  const class8Parts=Array.from({length:21},(_,i)=>safeLoad('./data/class8-5168-staging-20261201/part-'+String(i+1).padStart(2,'0')+'.json?v=20261201-class8')).flat();
  const useNewClass8=class8Parts.length===5168&&class8Parts.every(x=>Number(x.class_num||String(x.class_name||x.class||'').match(/[0-9]+/)?.[0]||0)===8);
  if(!useNewClass8)console.warn('PECTAA: Class 8 staging bank incomplete; retaining previous Class 8 questions. Loaded '+class8Parts.length+' records.');
- const class4Parts=Array.from({length:4},(_,i)=>safeLoad('./data/class4-final-v2-part-'+String(i+1).padStart(2,'0')+'.json?v=20261220-class4slo')).flat();
- const useNewClass4=class4Parts.length===1120&&class4Parts.every(x=>Number(x.class_num||0)===4);
+ const class4Parts=Array.from({length:10},(_,i)=>safeLoad('./data/class4-final-v3-part-'+String(i+1).padStart(2,'0')+'.json?v=20261220-class4det')).flat();
+ const useNewClass4=class4Parts.length===6520&&class4Parts.every(x=>Number(x.class_num||0)===4);
  if(!useNewClass4)console.warn('PECTAA: Class 4 bank incomplete; retaining previous Class 4 questions. Loaded '+class4Parts.length+' records.');
  const olderSources=[
   ...safeLoad('./data/mcq-update-part-01.txt'),
