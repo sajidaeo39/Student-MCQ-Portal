@@ -1723,4 +1723,4 @@ header.site-header h2{font-size:.9rem!important;letter-spacing:.08em!important;m
   .home-benefit small{display:none!important}
 }
 </style>
-</body></html>
+<style>@font-face{font-family:'Jameel Noori Nastaleeq';src:url('https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2') format('woff2'),url('https://cdn.jsdelivr.net/gh/tariq-abdullah/urdu-web-font-CDN/JameelNooriNastaleeq.woff') format('woff');font-weight:normal;font-style:normal;font-display:swap}.urdu-question,.urdu-option{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important}</style></body></html>
