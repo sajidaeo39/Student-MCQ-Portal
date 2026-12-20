@@ -392,7 +392,9 @@ $('schoolResultPdf').onclick=()=>setPrint('AEO Sample Test Result',schoolResultH
   const actions=document.createElement('div');actions.className='result-page-actions no-print';
   const review=document.createElement('button');review.type='button';review.className='btn secondary';review.id='resultReviewBtn';review.textContent='Review Answers';
   const home=document.createElement('button');home.type='button';home.className='btn';home.id='resultHomeBtn';home.textContent='Back to Home';
-  actions.append(review);
+  const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='btn';pdfBtn.id='resultPdfBtn';pdfBtn.textContent='Download Result PDF';
+  pdfBtn.onclick=()=>{if(flow==='aeo')setPrint('AEO Test Result',schoolResultHtml());else setPrint('Practice Test Result',classResultHtml());};
+  actions.append(review,pdfBtn);
   if(flow==='aeo'){
    const next=document.createElement('button');next.type='button';next.className='btn';next.id='resultNextClassBtn';
    const pos=chosenSchoolClasses.indexOf(lastSchoolClass);
