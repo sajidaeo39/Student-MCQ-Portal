@@ -31,18 +31,17 @@ async function setPrint(title,html){
  document.body.appendChild(wrap);
  try{
   await loadPdfLibs();
-  const rowTops=[...wrap.querySelectorAll('tr,.test-question')].map(el=>el.offsetTop*2);
-  const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff'});
   const pdf=new window.jspdf.jsPDF('p','mm','a4');
-  const pw=210,ph=297,pagePx=ph/pw*canvas.width;
+  const pw=210,ph=297,pageCss=Math.floor(ph/pw*794);
+  const totalH=wrap.scrollHeight;
+  const rowTops=[...wrap.querySelectorAll('tr,.test-question,.review-item')].map(el=>el.offsetTop);
   let y=0,first=true;
-  while(y<canvas.height){
-   let end=Math.min(y+pagePx,canvas.height);
-   if(end<canvas.height){const cand=rowTops.filter(t=>t>y+pagePx*0.5&&t<=end);if(cand.length)end=cand[cand.length-1];}
-   const slice=document.createElement('canvas');slice.width=canvas.width;slice.height=Math.ceil(end-y);
-   slice.getContext('2d').drawImage(canvas,0,-y);
+  while(y<totalH){
+   let end=Math.min(y+pageCss,totalH);
+   if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end);if(cand.length)end=cand[cand.length-1];}
+   const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
    if(!first)pdf.addPage();
-   pdf.addImage(slice.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,slice.height*pw/canvas.width);
+   pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,(end-y)*pw/794);
    y=end;first=false;
   }
   pdf.save(String(title||'Portal').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.pdf');
@@ -1793,18 +1792,16 @@ async function downloadSloPdf(){
   try{
     if(!window.html2canvas) await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
     if(!window.jspdf) await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
-    const rowTops=[...wrap.querySelectorAll('tr')].map(tr=>tr.offsetTop*2);
-    const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff'});
     const pdf=new window.jspdf.jsPDF('p','mm','a4');
-    const pw=210, ph=297, pagePx=ph/pw*canvas.width;
+    const pw=210, ph=297, pageCss=Math.floor(ph/pw*794), totalH=wrap.scrollHeight;
+    const rowTops=[...wrap.querySelectorAll('tr')].map(tr=>tr.offsetTop);
     let y=0, first=true;
-    while(y<canvas.height){
-      let end=Math.min(y+pagePx,canvas.height);
-      if(end<canvas.height){const cand=rowTops.filter(t=>t>y+pagePx*0.5&&t<=end); if(cand.length) end=cand[cand.length-1];}
-      const slice=document.createElement('canvas'); slice.width=canvas.width; slice.height=Math.ceil(end-y);
-      slice.getContext('2d').drawImage(canvas,0,-y);
+    while(y<totalH){
+      let end=Math.min(y+pageCss,totalH);
+      if(end<totalH){const cand=rowTops.filter(t=>t>y+pageCss*0.5&&t<=end); if(cand.length) end=cand[cand.length-1];}
+      const canvas=await html2canvas(wrap,{scale:2,useCORS:true,backgroundColor:'#ffffff',y:y,height:end-y,windowHeight:totalH});
       if(!first) pdf.addPage();
-      pdf.addImage(slice.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,slice.height*pw/canvas.width);
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,(end-y)*pw/794);
       y=end; first=false;
     }
     pdf.save('SLOs-'+cls.replace(/\s+/g,'-')+'-'+mon.replace(/[^A-Za-z]+/g,'-')+'.pdf');
