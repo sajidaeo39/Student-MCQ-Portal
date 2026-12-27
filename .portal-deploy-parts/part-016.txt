@@ -1823,4 +1823,35 @@ async function downloadSloPdf(){
 }
 const b=document.getElementById('sloPdf'); if(b) b.onclick=downloadSloPdf;
 })();
-</script></body></html>
+</script><style id="mobile-equal-boxes-v165">
+/* v165: tamam home boxes barabar size, ek saaf container width */
+body .summary-grid{align-items:stretch!important}
+body .summary-card{height:100%!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+body .portal-home-grid{align-items:stretch!important}
+body .portal-choice{height:100%!important;box-sizing:border-box!important}
+body .home-benefits{align-items:stretch!important}
+body .home-benefit{height:100%!important;box-sizing:border-box!important}
+@media (max-width:700px){
+ body>header.site-header{padding:10px 8px 12px!important}
+ body>header.site-header .header-links{align-items:stretch!important;gap:8px!important}
+ body>header.site-header .header-links>a.header-support{height:auto!important;min-height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important}
+ body .summary-panel,body main{width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+ body .summary-panel{margin-top:8px!important;margin-bottom:8px!important;padding:8px!important;border-radius:16px!important}
+ body .summary-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+ body .summary-card{min-height:62px!important;padding:6px 2px!important;border-radius:12px!important;gap:2px!important}
+ body .summary-card strong{font-size:.98rem!important;line-height:1.1!important;white-space:nowrap!important}
+ body .summary-card span{font-size:.6rem!important;line-height:1.15!important;min-height:22px!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;text-transform:uppercase!important}
+ body .stats-status{margin:5px 0 0!important;font-size:.68rem!important;text-align:center!important}
+ body main{padding:0!important}
+ body #portalHome.panel{padding:10px!important;border-radius:16px!important;box-sizing:border-box!important}
+ body #portalHome .muted{margin:0 0 8px!important;font-size:.86rem!important;text-align:center!important}
+ body .portal-home-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:0 0 8px!important}
+ body .portal-choice{min-height:94px!important;padding:9px 6px!important;border-radius:14px!important}
+ body .home-benefits{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0!important;padding:0!important}
+ body .home-benefit{min-height:66px!important;padding:7px 3px!important;border-radius:12px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important}
+ body .home-benefit strong{font-size:.68rem!important;line-height:1.15!important;display:block!important}
+ body .home-benefit small{display:none!important}
+ body .home-benefit .benefit-icon{font-size:1.05rem!important;line-height:1!important}
+}
+</style>
+</body></html>
