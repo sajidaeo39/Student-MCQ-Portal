@@ -1880,4 +1880,22 @@ body .home-benefit{height:100%!important;box-sizing:border-box!important}
  html body>header.site-header>div.header-links>a.header-support{height:52px!important;min-height:52px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 }
 </style>
+<style id="mobile-home-order-v167">
+/* v167: Erica ki hidayat - social labels 2 lines, Test Bank uper full-width, SLO Bank neechay full-width, text center */
+@media screen and (min-width:701px){
+ html body>header.site-header>div.header-links>a.header-support>span br.social-label-break{display:none!important}
+}
+@media screen and (max-width:700px){
+ html body>header.site-header>div.header-links>a.header-support{height:66px!important;min-height:66px!important;max-height:66px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important;padding:6px 4px!important;box-sizing:border-box!important}
+ html body>header.site-header>div.header-links>a.header-support>span{text-align:center!important;line-height:1.2!important}
+ html body>header.site-header>div.header-links>a.header-support>span+span{font-size:.8rem!important;white-space:normal!important}
+ html body>main>section#portalHome>div.portal-home-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:74px!important;gap:8px!important;margin:0 0 8px!important}
+ html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{order:1!important}
+ html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice{order:2!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice{height:74px!important;min-height:74px!important;max-height:74px!important;width:100%!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:2px!important;padding:6px 10px!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon{width:30px!important;height:30px!important;font-size:1.05rem!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>strong{font-size:.95rem!important;text-align:center!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>small{font-size:.72rem!important;text-align:center!important}
+}
+</style>
 </body></html>
