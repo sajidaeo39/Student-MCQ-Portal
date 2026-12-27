@@ -1854,4 +1854,30 @@ body .home-benefit{height:100%!important;box-sizing:border-box!important}
  body .home-benefit .benefit-icon{font-size:1.05rem!important;line-height:1!important}
 }
 </style>
+<style id="mobile-equal-boxes-v166">
+/* v166: ID-level strong selectors, purani layered CSS ko override karne ke liye */
+@media screen and (max-width:700px){
+ html body>section.summary-panel{width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;margin:8px auto!important;padding:8px!important;box-sizing:border-box!important;border-radius:16px!important}
+ html body>section.summary-panel>div.summary-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:64px!important;gap:6px!important;margin:0!important;padding:0!important;align-items:stretch!important}
+ html body>section.summary-panel>div.summary-grid>div.summary-card{height:64px!important;min-height:64px!important;max-height:64px!important;padding:6px 2px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;border-radius:12px!important;overflow:hidden!important}
+ html body>section.summary-panel>div.summary-grid>div.summary-card>strong{font-size:.92rem!important;line-height:1.1!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+ html body>section.summary-panel>div.summary-grid>div.summary-card>span{font-size:.58rem!important;line-height:1.15!important;min-height:20px!important;margin:2px 0 0!important;padding:0!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;text-align:center!important;text-transform:uppercase!important;letter-spacing:0!important}
+ html body>section.summary-panel>p#stats-status{margin:5px 0 0!important;font-size:.68rem!important;text-align:center!important}
+ html body>main{width:calc(100% - 16px)!important;max-width:calc(100% - 16px)!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
+ html body>main>section#portalHome.panel.portal-home{width:100%!important;max-width:100%!important;margin:0 auto 8px!important;padding:10px!important;box-sizing:border-box!important;border-radius:16px!important}
+ html body>main>section#portalHome>p.muted{margin:0 0 8px!important;font-size:.86rem!important;text-align:center!important}
+ html body>main>section#portalHome>div.portal-home-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:104px!important;gap:8px!important;margin:0 0 8px!important;padding:0!important;width:100%!important;max-width:100%!important;align-items:stretch!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice{height:104px!important;min-height:104px!important;max-height:104px!important;width:100%!important;min-width:0!important;padding:8px 6px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important;border-radius:14px!important;overflow:hidden!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon{width:36px!important;height:36px!important;font-size:1.2rem!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>strong{font-size:.88rem!important;line-height:1.15!important;margin:0!important}
+ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>small{font-size:.68rem!important;line-height:1.2!important;margin:0!important}
+ html body>main>section#portalHome>div.home-benefits{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:68px!important;gap:6px!important;margin:0!important;padding:0!important;width:100%!important;align-items:stretch!important;background:transparent!important;border:0!important}
+ html body>main>section#portalHome>div.home-benefits>div.home-benefit{height:68px!important;min-height:68px!important;max-height:68px!important;padding:6px 3px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important;border-radius:12px!important;overflow:hidden!important}
+ html body>main>section#portalHome>div.home-benefits>div.home-benefit small{display:none!important}
+ html body>main>section#portalHome>div.home-benefits>div.home-benefit strong{font-size:.68rem!important;line-height:1.15!important;display:block!important}
+ html body>main>section#portalHome>div.home-benefits>div.home-benefit span.benefit-icon{font-size:1.05rem!important;line-height:1!important}
+ html body>header.site-header>div.header-links{align-items:stretch!important}
+ html body>header.site-header>div.header-links>a.header-support{height:52px!important;min-height:52px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+}
+</style>
 </body></html>

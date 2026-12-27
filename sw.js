@@ -4,7 +4,7 @@
  */
 const APP_CACHE = 'pectaa-mcqs-v165-mobileboxes';
 const FONT_CACHE = 'pectaa-fonts-v1';
-const PART_VERSION = '20261227-mobileboxes-v165';
+const PART_VERSION = '20261227-mobileboxes-v166';
 const PARTS = Array.from({length:16}, (_,i) =>
   `./.portal-deploy-parts/part-${String(i+1).padStart(3,'0')}.txt?v=${PART_VERSION}`
 );
