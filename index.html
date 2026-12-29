@@ -205,6 +205,24 @@ html body .summary-panel{padding:9px 14px!important;margin:9px auto 2px!importan
 html body .portal-home{padding:12px 18px!important}
 html body .home-benefit{padding:9px 12px!important}
 }
+/* v3 measurement fixes: ID-level selectors beat assembled #portalHome max-width:1040px and social-card rules */
+@media(min-width:1020px){
+html body>header.site-header>div.header-links{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-rows:44px!important;align-items:stretch!important;width:min(calc(100% - 56px),1400px)!important;max-width:1400px!important;margin:9px auto 0!important;gap:12px!important;box-sizing:border-box!important}
+html body>header.site-header>div.header-links>a.header-support.whatsapp-channel-link,html body>header.site-header>div.header-links>a.header-support.youtube-link{height:44px!important;min-height:44px!important;max-height:44px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 12px!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:9px!important;line-height:1!important;box-sizing:border-box!important;overflow:hidden!important;align-self:stretch!important}
+html body>header.site-header>div.header-links>a.header-support.whatsapp-channel-link>span,html body>header.site-header>div.header-links>a.header-support.youtube-link>span{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:20px!important;max-height:20px!important;line-height:1!important;margin:0!important;padding:0!important;white-space:nowrap!important}
+html body>header.site-header>div.header-links>a.header-support>span>svg.social-card-icon,html body>header.site-header>div.header-links>a.header-support svg{width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;max-height:20px!important;flex:0 0 20px!important;display:block!important}
+html body>section.summary-panel{margin:12px auto 12px!important}
+html body>main{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;flex:1 0 auto!important;margin:0 auto!important;padding:0 0 12px!important;box-sizing:border-box!important}
+html body>main>section#portalHome.panel.portal-home:not(.hide){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+html body>main>section#portalHome>div.portal-home-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;justify-items:stretch!important;align-items:stretch!important;width:100%!important;max-width:none!important;margin:14px 0!important;gap:18px!important;flex:1 1 auto!important;box-sizing:border-box!important}
+html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice,html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{width:100%!important;max-width:none!important;min-width:0!important;height:100%!important;min-height:148px!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;justify-self:stretch!important;align-self:stretch!important}
+html body>main>section#portalHome>div.home-benefits{margin-top:auto!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
+}
+@media(min-width:1020px) and (max-height:820px){
+html body>header.site-header>div.header-links{grid-auto-rows:38px!important}
+html body>header.site-header>div.header-links>a.header-support.whatsapp-channel-link,html body>header.site-header>div.header-links>a.header-support.youtube-link{height:38px!important;min-height:38px!important;max-height:38px!important}
+html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice,html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{min-height:104px!important}
+}
 </style>
 `;
   let finalHtml=html;
