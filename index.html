@@ -170,6 +170,18 @@ html body .portal-home{padding:11px 18px 12px!important}
 html body .portal-home .portal-choice{min-height:88px!important;padding:9px 12px!important}
 html body .home-benefit{padding:7px 10px!important}
 }
+/* Footer bottom + equal social buttons + wide header (desktop) */
+@media(min-width:1020px){
+html body{display:flex!important;flex-direction:column!important;min-height:100vh!important}
+html body>main{flex:1 0 auto!important}
+html body .site-footer{margin-top:auto!important;width:100%!important;box-sizing:border-box!important}
+html body header.site-header>*{max-width:1400px!important;width:calc(100% - 56px)!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+html body header.site-header .header-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
+html body header.site-header .header-links .header-support{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:5px 10px!important;box-sizing:border-box!important}
+}
+@media(min-width:1020px) and (max-height:820px){
+html body header.site-header .header-links .header-support{height:34px!important;min-height:34px!important}
+}
 </style>
 `;
   let finalHtml=html;
