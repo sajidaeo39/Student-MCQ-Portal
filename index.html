@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PECTAA SMART PRACTICE PORTAL</title>
 <style>
-html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f3f7fc;color:#172033}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef6f1,#f7faf8);color:#172033}
+#portal-loader .loader-brand{font-size:.85rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f6b352;margin:0 0 3px}
+@media(min-width:1020px){#portal-loader .loader-header{padding:12px 18px 10px}#portal-loader .loader-header h1{font-size:1.55rem;margin:0 0 2px}#portal-loader .loader-cards{max-width:1400px;width:calc(100% - 56px);padding:0}}
 #portal-loader .loader-header{background:linear-gradient(118deg,#0b4f3a,#0e6b4f 56%,#12805c);color:#fff;text-align:center;padding:30px 18px 24px}
 #portal-loader .loader-header h1{margin:0 0 8px;font-size:clamp(1.45rem,4vw,2.4rem);line-height:1.12;font-weight:850}
 #portal-loader .loader-header p{margin:0;opacity:.92}
@@ -85,7 +87,7 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f3f7
 </style>
 </head>
 <body>
-<div id="portal-loader" role="status" aria-busy="true"><div class="loader-header"><h1>PECTAA SMART PRACTICE PORTAL</h1><p>Sajid The Educational Helper — Learn • Practice • Improve</p></div><div class="loader-cards" aria-hidden="true"><div class="loader-card"></div><div class="loader-card"></div></div><p id="load-status">Opening portal…</p></div>
+<div id="portal-loader" role="status" aria-busy="true"><div class="loader-header"><p class="loader-brand">Sajid The Educational Helper</p><h1>PECTAA SMART PRACTICE PORTAL</h1><p>Learn • Practice • Improve</p></div><div class="loader-cards" aria-hidden="true"><div class="loader-card"></div><div class="loader-card"></div></div><p id="load-status">Opening portal…</p></div>
 <script>
 (async()=>{
  const parts=[".portal-deploy-parts/part-001.txt",".portal-deploy-parts/part-002.txt",".portal-deploy-parts/part-003.txt",".portal-deploy-parts/part-004.txt",".portal-deploy-parts/part-005.txt",".portal-deploy-parts/part-006.txt",".portal-deploy-parts/part-007.txt",".portal-deploy-parts/part-008.txt",".portal-deploy-parts/part-009.txt",".portal-deploy-parts/part-010.txt",".portal-deploy-parts/part-011.txt",".portal-deploy-parts/part-012.txt",".portal-deploy-parts/part-013.txt",".portal-deploy-parts/part-014.txt",".portal-deploy-parts/part-015.txt",".portal-deploy-parts/part-016.txt"];
@@ -268,6 +270,45 @@ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span
 html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon svg{width:32px!important;height:32px!important}
 }
 
+/* v5: text icon ke foran right par (justify-items:start), card height kam + summary/benefits se jagah bharo */
+html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice,html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{justify-content:flex-start!important;justify-items:start!important;align-content:center!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>strong,html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>small{justify-self:start!important;width:auto!important;max-width:100%!important;margin:0!important;text-align:left!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon{justify-self:start!important}
+@media(min-width:1020px){
+html body>section.summary-panel{margin:10px auto 9px!important;padding:15px 18px 13px!important}
+html body>section.summary-panel .summary-card{padding:16px 12px!important}
+html body>section.summary-panel .summary-card strong{font-size:1.65rem!important}
+html body>section.summary-panel .summary-card span{font-size:.78rem!important}
+html body>main>section#portalHome.panel.portal-home:not(.hide){padding:18px 20px 20px!important;justify-content:space-evenly!important}
+html body>main>section#portalHome>div.portal-home-grid{flex:0 0 auto!important;margin:12px 0!important;gap:16px!important}
+html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice,html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{height:auto!important;min-height:196px!important;padding:24px 30px!important;column-gap:18px!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon{width:92px!important;height:92px!important;border-radius:24px!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon svg{width:50px!important;height:50px!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>strong{font-size:1.48rem!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>small{font-size:1.04rem!important}
+html body>main>section#portalHome>div.home-benefits{margin-top:0!important;gap:14px!important}
+html body>main>section#portalHome>div.home-benefits>.home-benefit{min-height:118px!important;padding:18px!important;align-items:center!important;box-sizing:border-box!important}
+html body .home-benefit .benefit-icon{font-size:30px!important}
+html body .home-benefit strong{font-size:1.04rem!important}
+html body .home-benefit small{font-size:.9rem!important}
+}
+@media(min-width:1020px) and (max-height:820px){
+html body>section.summary-panel{margin:7px auto 6px!important;padding:9px 14px!important}
+html body>section.summary-panel .summary-card{padding:10px!important}
+html body>section.summary-panel .summary-card strong{font-size:1.35rem!important}
+html body>main>section#portalHome.panel.portal-home:not(.hide){padding:12px 18px!important}
+html body>main>section#portalHome>div.portal-home-grid{margin:8px 0!important}
+html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice,html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{min-height:148px!important;padding:16px 22px!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon{width:70px!important;height:70px!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span.choice-icon svg{width:38px!important;height:38px!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>strong{font-size:1.22rem!important}
+html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>small{font-size:.92rem!important}
+html body>main>section#portalHome>div.home-benefits>.home-benefit{min-height:88px!important;padding:12px!important}
+}
+@media(max-width:700px){
+html body>main>section#portalHome>div.portal-home-grid>button#homeSlo.portal-choice,html body>main>section#portalHome>div.portal-home-grid>button#homeTest.portal-choice{justify-items:start!important;column-gap:10px!important}
+}
+
 </style>
 `;
   let finalHtml=html;
@@ -283,8 +324,11 @@ html body>main>section#portalHome>div.portal-home-grid>button.portal-choice>span
     .replace(/Questions<br class="stat-label-break">Attempted/g,'Questions Attempted');
   finalHtml=finalHtml.replace('© 2026 PECTAA Smart Practice Portal. All rights reserved.','© 2026 Sajid The Educational Helper');
   if(!finalHtml.includes('Sajid The Educational Helper — Everything')) finalHtml=finalHtml.replace('</body>','<div style="text-align:center;padding:12px;background:#0b4f3a;color:#fff;font-weight:700"><a href="https://sajidaeo39.github.io/The-Educational-Helper/" target="_blank" rel="noopener" style="color:#f6b352;text-decoration:none" title="Open Sajid The Educational Helper website">Sajid The Educational Helper</a> — Everything for your school, in one place.<br><span style="font-weight:400">© 2026 <a href="https://sajidaeo39.github.io/The-Educational-Helper/" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">Sajid The Educational Helper</a></span></div></body>');
-  /* Inject LAST so assembled portal styles cannot override desktop layout */
-  finalHtml=finalHtml.replace('</body>',premiumCss+'</body>');
+  /* Anti-flash: premium CSS head mein pehle (render-blocking) taake pehli paint se naya layout ho;
+     content tab tak hidden jab tak poora assembled portal + styles apply na ho jayein, phir body-end par reveal.
+     Premium CSS body-end par bhi dobara hai taake assembled styles override na kar saken. */
+  if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+'<style id="portal-anti-flash">html{visibility:hidden!important;background:#eef6f1!important}</style></head>');
+  finalHtml=finalHtml.replace('</body>',premiumCss+'<style id="portal-reveal">html{visibility:visible!important}</style><script>setTimeout(function(){document.documentElement.style.setProperty("visibility","visible","important")},3000);<\/script></body>');
   document.open();document.write(finalHtml);document.close();
  }catch(error){
   status.textContent='Portal could not be loaded: '+error.message+' Please refresh or contact the portal administrator.';
