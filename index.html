@@ -105,32 +105,43 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#f3f7
   const html=chunks.join('');
   if(!html.includes('</html>')||!html.includes('<!DOCTYPE')&&!html.includes('<!doctype')) throw new Error('The assembled portal file appears incomplete.');
   const premiumCss=`
-<style id="desktop-premium-v1">
+<style id="desktop-premium-v2">
 @font-face{font-family:'Jameel Noori Nastaleeq';src:url('https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2') format('woff2');font-display:swap}
-.question,.option,.urdu-question,.urdu-option,[lang="ur"]{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;line-height:2.1}
+html body .question,html body .option,html body .urdu-question,html body .urdu-option,html body [lang="ur"]{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important;line-height:2.1}
 @media(min-width:1020px){
-:root{--navy:#0b4f3a;--teal:#0e6b4f;--bg:#f2f7f4;--line:#dfe7e2}
-body{background:linear-gradient(180deg,#eef6f1,#f7faf8)}
-header.site-header{background:linear-gradient(118deg,#0b4f3a,#0e6b4f 60%,#12805c)!important;color:#fff}
-main,.container{max-width:1400px!important;margin-left:auto!important;margin-right:auto!important;padding-left:28px!important;padding-right:28px!important}
-.portal-home,.summary-panel,.panel{border-radius:18px;box-shadow:0 14px 34px -18px rgba(11,79,58,.35)}
-.portal-choice-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
-.portal-choice,.summary-card,.panel{border-radius:16px;transition:transform .15s ease,box-shadow .15s ease}
-.portal-choice:hover,.summary-card:hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px rgba(11,79,58,.4)}
-.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.grid3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.question-box,.quiz-header,.result-box{max-width:980px;margin-left:auto!important;margin-right:auto!important}
-.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{background:linear-gradient(135deg,#0e6b4f,#0b4f3a)!important;border-radius:12px}
-.btn.secondary{background:#fff!important;color:#0b4f3a!important;border:1px solid #0e6b4f}
-.site-footer{background:linear-gradient(135deg,#0b4f3a,#083d2d);color:#e8f3ee!important;text-align:center}
-.site-footer a{color:#f6b352!important}
+html body{background:linear-gradient(180deg,#eef6f1,#f7faf8)!important}
+html body header.site-header{background:linear-gradient(118deg,#0b4f3a,#0e6b4f 60%,#12805c)!important;color:#fff!important}
+html body header.site-header .brand-line{font-size:.95rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f6b352;margin:0 0 8px}
+html body main,html body .container,html body .top-home-wrap,html body .summary-panel,html body .portal-home,html body header .wrap,html body .wrap{max-width:1400px!important;width:calc(100% - 56px)!important;margin-left:auto!important;margin-right:auto!important}
+html body main{padding-left:0!important;padding-right:0!important}
+html body .portal-home,html body .summary-panel,html body .panel{border-radius:18px!important;box-shadow:0 14px 34px -18px rgba(11,79,58,.35)!important}
+html body .portal-choice-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;width:100%!important;max-width:none!important}
+html body .summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+html body .summary-card span{white-space:normal!important;word-spacing:.25em}
+html body .grid3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .tests{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body .question-box,html body .quiz-header,html body .result-box{max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
+html body .options{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+html body .portal-choice,html body .summary-card{border-radius:16px!important;transition:transform .15s ease,box-shadow .15s ease}
+html body .portal-choice:hover,html body .summary-card:hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px rgba(11,79,58,.4)!important}
+html body .btn{background:linear-gradient(135deg,#0e6b4f,#0b4f3a)!important;color:#fff!important;border-radius:12px!important}
+html body .btn.secondary{background:#fff!important;color:#0b4f3a!important;border:1px solid #0e6b4f!important}
+html body .site-footer{background:linear-gradient(135deg,#0b4f3a,#083d2d)!important;color:#e8f3ee!important;text-align:center!important;max-width:none!important}
+html body .site-footer a{color:#f6b352!important}
 }
 </style>
 `;
-  let finalHtml=html.replace('</head>',premiumCss+'</head>');
+  let finalHtml=html;
+  finalHtml=finalHtml.replace('<h1>PECTAA SMART PRACTICE PORTAL</h1>','<p class="brand-line">Sajid The Educational Helper</p><h1>PECTAA SMART PRACTICE PORTAL</h1>');
+  finalHtml=finalHtml.replace(/School<br class="stat-label-break">Entries/g,'School Entries')
+    .replace(/Student<br class="stat-label-break">Entries/g,'Student Entries')
+    .replace(/Tests<br class="stat-label-break">Attempted/g,'Tests Attempted')
+    .replace(/Answered<br class="stat-label-break">Questions/g,'Answered Questions')
+    .replace(/Questions<br class="stat-label-break">Attempted/g,'Questions Attempted');
   finalHtml=finalHtml.replace('© 2026 PECTAA Smart Practice Portal. All rights reserved.','© 2026 Sajid The Educational Helper');
   if(!finalHtml.includes('Sajid The Educational Helper — Everything')) finalHtml=finalHtml.replace('</body>','<div style="text-align:center;padding:14px;background:#0b4f3a;color:#fff;font-weight:700">Sajid The Educational Helper — Everything for your school, in one place.<br><span style="font-weight:400">© 2026 Sajid The Educational Helper</span></div></body>');
+  /* Inject LAST so assembled portal styles cannot override desktop layout */
+  finalHtml=finalHtml.replace('</body>',premiumCss+'</body>');
   document.open();document.write(finalHtml);document.close();
  }catch(error){
   status.textContent='Portal could not be loaded: '+error.message+' Please refresh or contact the portal administrator.';
