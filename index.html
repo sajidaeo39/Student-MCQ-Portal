@@ -480,6 +480,16 @@ html body>main>section#portalResultPage>div.result-page-actions{display:none!imp
 html body>main>section#portalResultPage div.result-box div.score-circle{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
 </style>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2" as="font" type="font/woff2" crossorigin>
+<style id="ste-urdu-rtl-v1-css">
+@font-face{font-family:'Jameel Noori Nastaleeq';src:url('https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'STE Jameel Urdu';src:url('https://cdn.jsdelivr.net/npm/jameel-noori/fonts/jameel-noori-nastaleeq4.woff2') format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+.ste-urdu,[lang="ur"],[dir="rtl"],.urdu,.urdu-question,.urdu-option{direction:rtl!important;text-align:right!important;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important;line-height:2.1!important}
+.ste-urdu *,[lang="ur"] *,.urdu *{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important;line-height:2.1!important}
+.ste-urdu-inline{direction:rtl;unicode-bidi:isolate;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;line-height:2.1}
+input.ste-urdu,textarea.ste-urdu,select.ste-urdu{text-align:right!important}
+@media print{.ste-urdu,[lang="ur"],[dir="rtl"],.urdu,.urdu-question,.urdu-option{direction:rtl!important;text-align:right!important;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important;line-height:2.1!important}}
+</style>
 `;
   let finalHtml=html;
   finalHtml=finalHtml.replace('<h1>PECTAA SMART PRACTICE PORTAL</h1>','<p class="brand-line"><a class="brand-link" href="https://sajidaeo39.github.io/The-Educational-Helper/" target="_blank" rel="noopener" title="Open Sajid The Educational Helper website">Sajid The Educational Helper</a></p><h1>PECTAA SMART PRACTICE PORTAL</h1>');
@@ -498,7 +508,58 @@ html body>main>section#portalResultPage div.result-box div.score-circle{print-co
      content tab tak hidden jab tak poora assembled portal + styles apply na ho jayein, phir body-end par reveal.
      Premium CSS body-end par bhi dobara hai taake assembled styles override na kar saken. */
   if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+'<style id="portal-anti-flash">html{visibility:hidden!important;background:#eef6f1!important}</style></head>');
-  finalHtml=finalHtml.replace('</body>',premiumCss+'<style id="portal-reveal">html{visibility:visible!important}</style><script>setTimeout(function(){document.documentElement.style.setProperty("visibility","visible","important")},3000);<\/script></body>');
+  const urduRtlJs=`<script id="ste-urdu-rtl-v1-js">
+(function(){
+var UR=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+var URG=/([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s\u060C\u061B\u061F\u06D4\u0660-\u0669\u06F0-\u06F9]*)/g;
+var INLINE={B:1,STRONG:1,SPAN:1,I:1,EM:1,A:1,BR:1,SMALL:1,SUP:1,SUB:1,U:1,MARK:1};
+var busy=false;
+function counts(t){var u=(t.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g)||[]).length;var l=(t.match(/[A-Za-z]/g)||[]).length;return[u,l];}
+function mark(el){el.classList.add('ste-urdu');el.setAttribute('dir','rtl');if(!el.getAttribute('lang'))el.setAttribute('lang','ur');}
+function wrapMixed(el){
+  if(el.children.length||el.closest('button,a,script,style,textarea,input,select'))return;
+  var node=el.firstChild;if(!node||node.nodeType!==3)return;
+  var t=node.nodeValue;if(!UR.test(t))return;
+  var frag=document.createDocumentFragment(),last=0,m;URG.lastIndex=0;
+  while((m=URG.exec(t))){if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+    var s=document.createElement('span');s.className='ste-urdu-inline';s.setAttribute('dir','rtl');s.setAttribute('lang','ur');s.textContent=m[1].replace(/\s+$/,'');
+    frag.appendChild(s);var trail=m[1].match(/\s+$/);if(trail)frag.appendChild(document.createTextNode(trail[0]));last=m.index+m[1].length;}
+  if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+  el.replaceChild(frag,node);
+}
+function scan(root){
+  if(busy||!document.body)return;busy=true;
+  try{
+    var els=(root||document).querySelectorAll('p,li,td,th,div,span,h1,h2,h3,h4,h5,h6,label,button,a,option,figcaption,blockquote,dt,dd,caption');
+    els.forEach(function(el){
+      if(el.closest('script,style'))return;
+      var kids=el.children,leaf=true;
+      for(var i=0;i<kids.length;i++){if(!INLINE[kids[i].tagName]){leaf=false;break;}}
+      if(!leaf)return;
+      var t=el.textContent||'';if(!UR.test(t))return;
+      var c=counts(t);
+      if(c[0]>=c[1])mark(el);else wrapMixed(el);
+    });
+    document.querySelectorAll('input,textarea').forEach(function(el){
+      var v=(el.value||'')+' '+(el.placeholder||'');
+      if(UR.test(v)){var c=counts(v);if(c[0]>=c[1])mark(el);}
+    });
+    document.querySelectorAll('[lang="ur"],.urdu,.urdu-question,.urdu-option').forEach(function(el){el.setAttribute('dir','rtl');});
+  }catch(e){}
+  busy=false;
+}
+function loadFont(){try{if(document.fonts&&document.fonts.load){document.fonts.load('20px "Jameel Noori Nastaleeq"','\u0627\u0631\u062f\u0648');}}catch(e){}}
+loadFont();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();loadFont();});else scan();
+var timer=null;
+try{new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(function(){scan();},120);}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
+window.addEventListener('beforeprint',function(){scan();loadFont();});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');if(b&&/pdf|print/i.test(b.textContent||'')){scan();loadFont();}},true);
+window.__steUrduScan=scan;
+})();
+<\/script>
+`;
+  finalHtml=finalHtml.replace('</body>',premiumCss+urduRtlJs+'<style id="portal-reveal">html{visibility:visible!important}</style><script>setTimeout(function(){document.documentElement.style.setProperty("visibility","visible","important")},3000);<\/script></body>');
   document.open();document.write(finalHtml);document.close();
  }catch(error){
   status.textContent='Portal could not be loaded: '+error.message+' Please refresh or contact the portal administrator.';
