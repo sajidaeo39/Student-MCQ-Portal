@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PECTAA SMART PRACTICE PORTAL</title>
+<!-- portal-fastload-v173 20270101: parallel preload, no anti-flash white screen -->
 <style>
 html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:linear-gradient(180deg,#eef6f1,#f7faf8);color:#172033}
 #portal-loader .loader-brand{font-size:.85rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f6b352;margin:0 0 3px}
@@ -13,7 +14,9 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:linea
 #portal-loader .loader-header p{margin:0;opacity:.92}
 #portal-loader .loader-cards{max-width:1000px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 #portal-loader .loader-card{min-height:150px;border-radius:19px;border:1px solid #dfe9f3;background:linear-gradient(100deg,#eef4fb 40%,#f8fbff 50%,#eef4fb 60%);background-size:200% 100%;animation:portal-shimmer 1.2s infinite linear}
-#portal-loader #load-status{text-align:center;color:#52647b;margin:6px 18px 24px}
+#portal-loader #load-status{text-align:center;color:#52647b;margin:6px 18px 24px;font-weight:700}
+#portal-loader #load-status::before{content:'';display:block;width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:4px solid #cfe3d8;border-top-color:#0e6b4f;animation:portal-spin .8s linear infinite}
+@keyframes portal-spin{to{transform:rotate(360deg)}}
 @keyframes portal-shimmer{to{background-position:-200% 0}}
 @media(max-width:700px){#portal-loader .loader-cards{gap:10px;padding:0 9px}#portal-loader .loader-card{min-height:110px}}
 </style>
@@ -93,17 +96,24 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:linea
  const parts=[".portal-deploy-parts/part-001.txt",".portal-deploy-parts/part-002.txt",".portal-deploy-parts/part-003.txt",".portal-deploy-parts/part-004.txt",".portal-deploy-parts/part-005.txt",".portal-deploy-parts/part-006.txt",".portal-deploy-parts/part-007.txt",".portal-deploy-parts/part-008.txt",".portal-deploy-parts/part-009.txt",".portal-deploy-parts/part-010.txt",".portal-deploy-parts/part-011.txt",".portal-deploy-parts/part-012.txt",".portal-deploy-parts/part-013.txt",".portal-deploy-parts/part-014.txt",".portal-deploy-parts/part-015.txt",".portal-deploy-parts/part-016.txt"];
  const status=document.getElementById('load-status');
  try{
+  /* v173: data files parts ke SAATH parallel load hon (pehle parts ke baad shuru hoti theen),
+     aur har file ka version query service worker precache se match kare taake cache hit ho. */
+  const dataFiles=[];
+  [1,2,4,5,6,7,8].forEach(c=>{for(let i=1;i<=10;i++)dataFiles.push('./data/class'+c+'-final-v'+(c===4?3:1)+'-part-'+String(i).padStart(2,'0')+'.json?v=20261220-urdu143');});
+  for(let i=1;i<=10;i++)dataFiles.push('./data/class3-final-v25-part-'+String(i).padStart(2,'0')+'.json?v=20261127-class3-v27');
+  dataFiles.push('./Classes_1_to_8_Portal_Ready_MCQ_Data%20(3).json?v=20261122-data85','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(4).json?v=20261122-data85','./data/mcq-update-part-01.txt?v=20261122-data85');
+  window.__DATA_CACHE={};
+  const dataReady=Promise.all(dataFiles.map(async(f)=>{try{const r=await fetch(f);if(r.ok)window.__DATA_CACHE[f.split('?')[0]]=await r.text();}catch(e){}}));
+  let doneParts=0;
   const chunks=await Promise.all(parts.map(async(part)=>{
    const response=await fetch('./'+part+'?v=20261227-classsubject-v172');
    if(!response.ok) throw new Error('Portal data could not be loaded (HTTP '+response.status+').');
-   return response.text();
+   const text=await response.text();
+   doneParts++; if(status)status.textContent='Opening portal\u2026 '+doneParts+'/16';
+   return text;
   }));
-  const dataFiles=[];
-  [1,2,4,5,6,7,8].forEach(c=>{for(let i=1;i<=10;i++)dataFiles.push('./data/class'+c+'-final-v'+(c===4?3:1)+'-part-'+String(i).padStart(2,'0')+'.json');});
-  for(let i=1;i<=10;i++)dataFiles.push('./data/class3-final-v25-part-'+String(i).padStart(2,'0')+'.json');
-  dataFiles.push('./Classes_1_to_8_Portal_Ready_MCQ_Data%20(3).json','./Classes_1_to_8_Portal_Ready_MCQ_Data%20(4).json','./data/mcq-update-part-01.txt');
-  window.__DATA_CACHE={};
-  await Promise.all(dataFiles.map(async(f)=>{try{const r=await fetch(f+'?v=20261220-urdu143');if(r.ok)window.__DATA_CACHE[f]=await r.text();}catch(e){}}));
+  if(status)status.textContent='Opening portal\u2026 almost ready';
+  await dataReady;
   const html=chunks.join('');
   if(!html.includes('</html>')||!html.includes('<!DOCTYPE')&&!html.includes('<!doctype')) throw new Error('The assembled portal file appears incomplete.');
   const premiumCss=`
@@ -507,7 +517,7 @@ input.ste-urdu,textarea.ste-urdu,select.ste-urdu{text-align:right!important}
   /* Anti-flash: premium CSS head mein pehle (render-blocking) taake pehli paint se naya layout ho;
      content tab tak hidden jab tak poora assembled portal + styles apply na ho jayein, phir body-end par reveal.
      Premium CSS body-end par bhi dobara hai taake assembled styles override na kar saken. */
-  if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+'<style id="portal-anti-flash">html{visibility:hidden!important;background:#eef6f1!important}</style></head>');
+  if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+'</head>');
   const urduRtlJs=`<script id="ste-urdu-rtl-v1-js">
 (function(){
 var UR=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;

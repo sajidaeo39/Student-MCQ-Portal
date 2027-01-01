@@ -1,6 +1,10 @@
 /*
  * PECTAA Smart Practice Portal — offline-first service worker.
  * Pre-caches the complete split portal so all 16 data parts are available offline.
+ * v173 fastload: cached index served instantly (background refresh), precache skips
+ * files already cached and downloads the rest in small batches so it does not
+ * compete with the page load. Cache name/part version kept so the ~7MB parts
+ * and data already on phones are reused instead of re-downloaded.
  */
 const APP_CACHE = 'pectaa-mcqs-v172-classsubject';
 const FONT_CACHE = 'pectaa-fonts-v1';
@@ -18,16 +22,22 @@ const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icon.svg','./
 const FONT_HOSTS = new Set(['fonts.googleapis.com','fonts.gstatic.com']);
 
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil((async () => {
     const cache = await caches.open(APP_CACHE);
-    // Core portal files are required for offline operation; fail install if any part is missing.
-    await Promise.all(APP_SHELL.map(async path => {
-      try {
-        const response = await fetch(path);
-        if (response.ok) await cache.put(path, response);
-      } catch (_) { /* runtime caching will fill gaps on next online visit */ }
-    }));
-    await self.skipWaiting();
+    const missing = [];
+    for (const path of APP_SHELL) {
+      if (!(await cache.match(path))) missing.push(path);
+    }
+    // Small batches: first visit/update precache must not starve the page load.
+    for (let i = 0; i < missing.length; i += 4) {
+      await Promise.all(missing.slice(i, i + 4).map(async path => {
+        try {
+          const response = await fetch(path);
+          if (response.ok) await cache.put(path, response);
+        } catch (_) { /* runtime caching will fill gaps on next online visit */ }
+      }));
+    }
   })());
 });
 
@@ -66,18 +76,18 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
+    // v173: serve the cached portal instantly, refresh it in the background.
+    // Network-first here meant a slow connection showed a white screen.
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response.ok) {
-          const cache = await caches.open(APP_CACHE);
-          await cache.put('./index.html',response.clone());
-        }
+      const cache = await caches.open(APP_CACHE);
+      const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+      const network = fetch(request).then(async response => {
+        if (response.ok) await cache.put('./index.html', response.clone());
         return response;
-      } catch (_) {
-        const cache = await caches.open(APP_CACHE);
-        return (await cache.match(request)) || (await cache.match('./index.html')) || (await cache.match('./'));
-      }
+      }).catch(() => null);
+      if (cached) { event.waitUntil(network); return cached; }
+      const fresh = await network;
+      return fresh || new Response('Portal is not available offline yet. Please connect to the internet once and reload.', {status:503, headers:{'Content-Type':'text/plain'}});
     })());
     return;
   }
