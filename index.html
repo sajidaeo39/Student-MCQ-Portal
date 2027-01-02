@@ -90,7 +90,7 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:linea
 </style>
 </head>
 <body>
-<div id="portal-loader" role="status" aria-busy="true"><div class="loader-header"><p class="loader-brand">Sajid The Educational Helper</p><h1>PECTAA SMART PRACTICE PORTAL</h1><p>Learn • Practice • Improve</p></div><div class="loader-cards" aria-hidden="true"><div class="loader-card"></div><div class="loader-card"></div></div><p id="load-status">Opening portal…</p></div>
+<div id="portal-loader" role="status" aria-busy="true"><div class="loader-header"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#f6b352,#d97706);color:#3a2400;margin:0 auto 8px"><svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 12 4 24l28 12 22-9.4V44h6V24z" fill="currentColor"/><path d="M16 33v11c0 5 32 5 32 0V33L32 40z" fill="#f0b26b"/></svg></span><p class="loader-brand">Sajid | The Educational Helper</p><h1>PECTAA SMART PRACTICE PORTAL</h1><p>Learn • Practice • Improve</p></div><div class="loader-cards" aria-hidden="true"><div class="loader-card"></div><div class="loader-card"></div></div><p id="load-status">Opening portal…</p></div>
 <script>
 (async()=>{
  const parts=[".portal-deploy-parts/part-001.txt",".portal-deploy-parts/part-002.txt",".portal-deploy-parts/part-003.txt",".portal-deploy-parts/part-004.txt",".portal-deploy-parts/part-005.txt",".portal-deploy-parts/part-006.txt",".portal-deploy-parts/part-007.txt",".portal-deploy-parts/part-008.txt",".portal-deploy-parts/part-009.txt",".portal-deploy-parts/part-010.txt",".portal-deploy-parts/part-011.txt",".portal-deploy-parts/part-012.txt",".portal-deploy-parts/part-013.txt",".portal-deploy-parts/part-014.txt",".portal-deploy-parts/part-015.txt",".portal-deploy-parts/part-016.txt"];
@@ -502,22 +502,43 @@ input.ste-urdu,textarea.ste-urdu,select.ste-urdu{text-align:right!important}
 </style>
 `;
   let finalHtml=html;
-  finalHtml=finalHtml.replace('<h1>PECTAA SMART PRACTICE PORTAL</h1>','<p class="brand-line"><a class="brand-link" href="https://sajidaeo39.github.io/The-Educational-Helper/" target="_blank" rel="noopener" title="Open Sajid The Educational Helper website">Sajid The Educational Helper</a></p><h1>PECTAA SMART PRACTICE PORTAL</h1>');
+  const ehBrandbar='<div class="eh-brandbar"><a class="eh-brand" href="https://www.theeducationalhelper.com/" aria-label="Sajid | The Educational Helper — home"><span class="eh-brand-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 12 4 24l28 12 22-9.4V44h6V24z" fill="currentColor"/><path d="M16 33v11c0 5 32 5 32 0V33L32 40z" fill="#f0b26b"/></svg></span><span class="eh-brand-text"><span class="eh-brand-name">Sajid | The Educational Helper</span><span class="eh-tagline">Empowering Education Through Technology</span><span class="eh-brand-sub">Everything for your school, in one place.</span></span></a></div>';
+  finalHtml=finalHtml.replace('<body>','<body>'+ehBrandbar);
   /* Sajid: remove credit line and social media boxes from header */
   finalHtml=finalHtml.replace(/<p class="header-credit">[\s\S]*?<\/p>/,'');
   finalHtml=finalHtml.replace(/<div class="header-links" aria-label="Social media links">[\s\S]*?<\/a>\s*<\/div>/,'');
-  finalHtml=finalHtml.split('Developed by: M.Sajid (A.E.O), Markaz Amli Moti, Okara').join('Sajid The Educational Helper');
+  finalHtml=finalHtml.split('Developed by: M.Sajid (A.E.O), Markaz Amli Moti, Okara').join('Sajid | The Educational Helper');
   finalHtml=finalHtml.replace(/School<br class="stat-label-break">Entries/g,'School Entries')
     .replace(/Student<br class="stat-label-break">Entries/g,'Student Entries')
     .replace(/Tests<br class="stat-label-break">Attempted/g,'Tests Attempted')
     .replace(/Answered<br class="stat-label-break">Questions/g,'Answered Questions')
     .replace(/Questions<br class="stat-label-break">Attempted/g,'Questions Attempted');
-  finalHtml=finalHtml.replace('© 2026 PECTAA Smart Practice Portal. All rights reserved.','© 2026 Sajid The Educational Helper');
-  if(!finalHtml.includes('Sajid The Educational Helper — Everything')) finalHtml=finalHtml.replace('</body>','<div style="text-align:center;padding:12px;background:#0b4f3a;color:#fff;font-weight:700"><a href="https://sajidaeo39.github.io/The-Educational-Helper/" target="_blank" rel="noopener" style="color:#f6b352;text-decoration:none" title="Open Sajid The Educational Helper website">Sajid The Educational Helper</a> — Everything for your school, in one place.<br><span style="font-weight:400">© 2026 <a href="https://sajidaeo39.github.io/The-Educational-Helper/" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">Sajid The Educational Helper</a></span></div></body>');
+  finalHtml=finalHtml.replace('© 2026 PECTAA Smart Practice Portal. All rights reserved.','© '+new Date().getFullYear()+' Sajid | The Educational Helper');
+  const ehFooter='<footer class="eh-footer"><nav><a href="https://www.theeducationalhelper.com/about.html">About</a><a href="https://www.theeducationalhelper.com/privacy.html">Privacy Policy</a><a href="https://www.theeducationalhelper.com/terms.html">Terms</a><a href="https://www.theeducationalhelper.com/contact.html">Contact</a><a href="https://www.youtube.com/@SajidEducationalhelper" target="_blank" rel="noopener">YouTube Channel</a><a href="https://whatsapp.com/channel/0029VaoMfR3C6ZvYxRXWod3G" target="_blank" rel="noopener">WhatsApp Channel</a></nav><div class="eh-copy">© ' + new Date().getFullYear() + ' Sajid | The Educational Helper</div></footer>';
+  finalHtml=finalHtml.replace('</body>',ehFooter+'</body>');
   /* Anti-flash: premium CSS head mein pehle (render-blocking) taake pehli paint se naya layout ho;
      content tab tak hidden jab tak poora assembled portal + styles apply na ho jayein, phir body-end par reveal.
      Premium CSS body-end par bhi dobara hai taake assembled styles override na kar saken. */
-  if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+'</head>');
+  const ehCss=`<style id="eh-header-standard-2jan">
+.eh-brandbar{background:linear-gradient(120deg,#062f23 0%,#0b4f3a 48%,#0e6b4f 100%)!important;color:#fff!important;text-align:left!important;padding:13px max(16px,calc((100% - 1360px)/2 + 32px))!important;box-sizing:border-box!important;border-bottom:4px solid #f6b352!important;box-shadow:0 16px 36px -16px rgba(6,47,35,.65)!important}
+.eh-brandbar a.eh-brand{display:flex!important;align-items:center!important;gap:13px!important;min-height:52px!important;text-decoration:none!important;color:#fff!important;position:relative!important;width:fit-content!important;max-width:100%!important}
+.eh-brand-mark{width:48px!important;height:48px!important;border-radius:13px!important;flex:none!important;background:linear-gradient(135deg,#f6b352,#d97706)!important;color:#3a2400!important;display:grid!important;place-items:center!important;box-shadow:0 10px 24px -8px rgba(246,179,82,.8)!important}
+.eh-brand-mark svg{width:29px!important;height:29px!important;display:block!important}
+.eh-brand-text{display:block!important;min-width:0!important}
+.eh-brand-name{display:block!important;font-size:clamp(1.3rem,2.1vw,1.65rem)!important;font-weight:900!important;letter-spacing:-.025em!important;line-height:1.05!important;color:#f6b352!important;text-shadow:0 2px 14px rgba(0,0,0,.35)!important;margin:0!important}
+.eh-brandbar .eh-tagline{display:block!important;color:#f6b352!important;font-weight:700!important;font-size:.82rem!important;margin-top:2px!important;white-space:nowrap!important}
+.eh-brand-sub{display:block!important;font-size:.9rem!important;margin-top:2px!important;color:#eaf7f0!important;font-weight:600!important;letter-spacing:.01em!important}
+.eh-brandbar a.eh-brand::after{content:""!important;position:absolute!important;left:61px!important;right:0!important;bottom:-5px!important;height:3px!important;background:linear-gradient(90deg,#f6b352,rgba(246,179,82,0))!important}
+@media(min-width:1024px){.eh-brandbar{padding-top:16px!important;padding-bottom:16px!important}.eh-brandbar a.eh-brand{gap:15px!important;min-height:58px!important}.eh-brand-mark{width:56px!important;height:56px!important;border-radius:15px!important}.eh-brand-mark svg{width:34px!important;height:34px!important}.eh-brand-name{font-size:1.9rem!important;line-height:1.08!important}.eh-brandbar .eh-tagline{font-size:.95rem!important;letter-spacing:.01em!important}.eh-brand-sub{font-size:.92rem!important;margin-top:3px!important}.eh-brandbar a.eh-brand::after{left:71px!important}}
+@media(max-width:760px){.eh-brandbar{padding:14px 16px!important}.eh-brandbar a.eh-brand{gap:11px!important;min-height:52px!important}.eh-brand-mark{width:46px!important;height:46px!important;border-radius:13px!important}.eh-brand-mark svg{width:28px!important;height:28px!important}.eh-brand-name{font-size:clamp(1.05rem,5.4vw,1.28rem)!important;line-height:1.1!important;white-space:nowrap!important}.eh-brandbar .eh-tagline{font-size:clamp(.58rem,3.05vw,.74rem)!important;letter-spacing:0!important}.eh-brand-sub{font-size:.82rem!important;margin-top:3px!important;white-space:nowrap!important}.eh-brandbar a.eh-brand::after{left:57px!important}}
+@media print{.eh-brandbar{display:none!important}}
+.eh-footer{background:linear-gradient(120deg,#062f23 0%,#0b4f3a 48%,#0e6b4f 100%)!important;color:#fff!important;text-align:center!important;padding:22px 16px 26px!important;border-top:4px solid #f6b352!important;line-height:1.6!important;box-sizing:border-box!important}
+.eh-footer nav{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px 18px!important;font-size:.95rem!important}
+.eh-footer a{color:#fff!important;text-decoration:none!important;font-weight:600!important}
+.eh-footer .eh-copy{margin-top:12px!important;opacity:.92!important}
+@media print{.eh-footer{display:none!important}}
+</style>`;
+  if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+ehCss+'</head>');
   const urduRtlJs=`<script id="ste-urdu-rtl-v1-js">
 (function(){
 var UR=/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -569,7 +590,7 @@ window.__steUrduScan=scan;
 })();
 <\/script>
 `;
-  finalHtml=finalHtml.replace('</body>',premiumCss+urduRtlJs+'<style id="portal-reveal">html{visibility:visible!important}</style><script>setTimeout(function(){document.documentElement.style.setProperty("visibility","visible","important")},3000);<\/script></body>');
+  finalHtml=finalHtml.replace('</body>',premiumCss+ehCss+urduRtlJs+'<style id="portal-reveal">html{visibility:visible!important}</style><script>setTimeout(function(){document.documentElement.style.setProperty("visibility","visible","important")},3000);<\/script></body>');
   document.open();document.write(finalHtml);document.close();
  }catch(error){
   status.textContent='Portal could not be loaded: '+error.message+' Please refresh or contact the portal administrator.';
