@@ -27,13 +27,13 @@ self.addEventListener('install', event => {
     const cache = await caches.open(APP_CACHE);
     const missing = [];
     for (const path of APP_SHELL) {
-      if (!(await cache.match(path))) missing.push(path);
+      if (path === './' || path === './index.html' || !(await cache.match(path))) missing.push(path);
     }
     // Small batches: first visit/update precache must not starve the page load.
     for (let i = 0; i < missing.length; i += 4) {
       await Promise.all(missing.slice(i, i + 4).map(async path => {
         try {
-          const response = await fetch(path);
+          const response = await fetch(path, (path === './' || path === './index.html') ? {cache:'reload'} : undefined);
           if (response.ok) await cache.put(path, response);
         } catch (_) { /* runtime caching will fill gaps on next online visit */ }
       }));
@@ -76,18 +76,26 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
-    // v173: serve the cached portal instantly, refresh it in the background.
-    // Network-first here meant a slow connection showed a white screen.
+    // v174: network-first (2.5s timeout) taake header/footer jaisi tabdeeli
+    // foran nazar aaye; slow/offline par cached portal fallback hai.
     event.respondWith((async () => {
       const cache = await caches.open(APP_CACHE);
       const cached = (await cache.match('./index.html')) || (await cache.match('./'));
-      const network = fetch(request).then(async response => {
+      const network = fetch(request, {cache:'no-cache'}).then(async response => {
         if (response.ok) await cache.put('./index.html', response.clone());
         return response;
       }).catch(() => null);
-      if (cached) { event.waitUntil(network); return cached; }
-      const fresh = await network;
-      return fresh || new Response('Portal is not available offline yet. Please connect to the internet once and reload.', {status:503, headers:{'Content-Type':'text/plain'}});
+      if (!cached) {
+        const fresh = await network;
+        return fresh || new Response('Portal is not available offline yet. Please connect to the internet once and reload.', {status:503, headers:{'Content-Type':'text/plain'}});
+      }
+      const fresh = await Promise.race([
+        network,
+        new Promise(resolve => setTimeout(() => resolve(null), 2500))
+      ]);
+      if (fresh) return fresh;
+      event.waitUntil(network);
+      return cached;
     })());
     return;
   }

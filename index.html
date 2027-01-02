@@ -537,6 +537,9 @@ input.ste-urdu,textarea.ste-urdu,select.ste-urdu{text-align:right!important}
 .eh-footer a{color:#fff!important;text-decoration:none!important;font-weight:600!important}
 .eh-footer .eh-copy{margin-top:12px!important;opacity:.92!important}
 @media print{.eh-footer{display:none!important}}
+/* Purana portal header/footer duplicate khatam: sirf standard brandbar + saaf footer */
+html body>header.site-header .brand-line{display:none!important}
+html body .site-footer,html body .compact-site-footer{display:none!important}
 </style>`;
   if(finalHtml.includes('</head>')) finalHtml=finalHtml.replace('</head>',premiumCss+ehCss+'</head>');
   const urduRtlJs=`<script id="ste-urdu-rtl-v1-js">
